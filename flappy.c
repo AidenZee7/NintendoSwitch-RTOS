@@ -7,18 +7,18 @@ Flappy_Game game;
 void Flappy_Init(void){
     // Initialize bird
     game.flappy_bird.x = BIRD_X_POS;
-    game.flappy_bird.y = 200;
+    game.flappy_bird.y = 20;
     game.flappy_bird.xsize = 9;
     game.flappy_bird.ysize = 9;
     game.flappy_bird.vy = 0;
 
     // Initialize pipes
-    game.pipes[0].x = 140;
-    game.pipes[1].x = 180;
-    game.pipes[2].x = 220;
-    game.pipes[0].gap_pos = 100;
+    game.pipes[0].x = 240;
+    game.pipes[1].x = 360;
+    game.pipes[2].x = 480;
+    game.pipes[0].gap_pos = 250;
     game.pipes[1].gap_pos = 200;
-    game.pipes[2].gap_pos = 140;
+    game.pipes[2].gap_pos = 210;
     game.pipes[0].passed = false;
     game.pipes[1].passed = false;
     game.pipes[2].passed = false;

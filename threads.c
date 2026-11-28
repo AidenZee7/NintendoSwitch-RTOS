@@ -82,6 +82,11 @@ void Flappy_DrawThread(void){
 
                 // Erase old pipes
                 for(int i = 0; i < PIPE_COUNT; i++){
+                    // Check for clipping
+                    if(previous.pipes[i].x < 0 || previous.pipes[i].x + PIPE_WIDTH >= SCREEN_W){
+                        continue;
+                    }
+
                     // Top pipe
                     ST7789_DrawRectangle(
                         previous.pipes[i].x, 
@@ -105,10 +110,15 @@ void Flappy_DrawThread(void){
                 current.flappy_bird.y - (current.flappy_bird.ysize / 2), 
                 current.flappy_bird.xsize, 
                 current.flappy_bird.ysize, 
-                ST7789_GREEN);
+                ST7789_BLUE);
 
                 // Draw pipes
                 for(int i = 0; i < PIPE_COUNT; i++){
+                    // Check for clipping
+                    if(current.pipes[i].x < 0 || current.pipes[i].x + PIPE_WIDTH >= SCREEN_W){
+                        continue;
+                    }
+
                     // Top pipe
                     ST7789_DrawRectangle(
                         current.pipes[i].x, 

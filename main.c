@@ -18,6 +18,7 @@
 #include "./MiscFunctions/Shapes/inc/cube.h"
 #include <inc/hw_ints.h>
 #include <driverlib/fpu.h>
+#include "./flappy.h"
 
 
 /************************************Includes***************************************/
@@ -59,6 +60,7 @@ int main(void) {
     ST7789_Init();
     G8RTOS_InitFIFO(0); // JOYSTICK_FIFO
     G8RTOS_InitFIFO(1); // SPAWNCOOR_FIFO
+    Flappy_Init();
 
 
     // Add threads, initialize semaphores here!

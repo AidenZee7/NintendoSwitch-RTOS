@@ -53,6 +53,7 @@ main.obj: ../MiscFunctions/LinAlg/inc/quaternions.h
 main.obj: ../MiscFunctions/LinAlg/inc/vect3d.h
 main.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_ints.h
 main.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/fpu.h
+main.obj: ../flappy.h
 
 ../main.c:
 
@@ -159,4 +160,6 @@ C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/machine/_limits.h
 C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_ints.h:
 
 C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/fpu.h:
+
+../flappy.h:
 

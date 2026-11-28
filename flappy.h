@@ -7,9 +7,9 @@
 // ===== DEFINES ===== 
 #define SCREEN_W 240
 #define SCREEN_H 320
-#define PIPE_WIDTH 32
+#define PIPE_WIDTH 16
 #define PIPE_GAP 100
-#define PIPE_VELOCITY -5
+#define PIPE_VELOCITY -1
 #define BIRD_ACCELERATION 0.3f
 #define BIRD_JUMP_VELOCITY -4.8f
 #define PIPE_COUNT 3
