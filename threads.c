@@ -6,6 +6,7 @@
 /************************************Includes***************************************/
 
 #include "./threads.h"
+#include "./flappy.h"
 
 #include "./MultimodDrivers/multimod.h"
 #include "./MiscFunctions/Shapes/inc/cube.h"
@@ -22,22 +23,7 @@
 /*************************************Defines***************************************/
 // Assumes that the system clock is 16 MHz.
 #define delay_0_1_s     (1600000/3)
-#define Num_Interpolated_Points 3
 
-Quat_t world_camera_pos = {0, 0, 0, 50};
-Quat_t world_camera_frame_offset = {0, 0, 0, 50};
-Quat_t world_camera_frame_rot_offset;
-Quat_t world_view_rot = {1, 0, 0, 0};
-Quat_t world_view_rot_inverse = {1, 0, 0, 0};
-
-// How many cubes?
-uint8_t num_cubes = 0;
-
-// y-axis controls z or y
-uint8_t joystick_y = 1;
-
-// Kill a cube?
-uint8_t kill_cube = 0;
 /*************************************Defines***************************************/
 #define JOYSTICK_FIFO 0
 #define SPAWNCOOR_FIFO 1

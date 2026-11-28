@@ -13,9 +13,10 @@ threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/sys/
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/machine/_types.h
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/machine/_stdint.h
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/sys/_stdint.h
+threads.obj: ../flappy.h
+threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h
 threads.obj: ../MultimodDrivers/multimod.h
 threads.obj: ../MultimodDrivers/multimod_BMI160.h
-threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/tm4c123gh6pm.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_types.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_memmap.h
@@ -28,7 +29,7 @@ threads.obj: ../MultimodDrivers/multimod_i2c.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/i2c.h
 threads.obj: ../MultimodDrivers/multimod_OPT3001.h
 threads.obj: ../MultimodDrivers/multimod_uart.h
-threads.obj: C:/Users/Aiden\ Z/Desktop/CCS_Workspace/lab4/uartstdio.h
+threads.obj: C:/Users/Aiden\ Z/Desktop/CCS_Workspace/NintendoSwitch-RTOS/uartstdio.h
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdarg.h
 threads.obj: ../MultimodDrivers/multimod_ST7789.h
 threads.obj: ../MultimodDrivers/GFX_Library.h
@@ -78,11 +79,13 @@ C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/machine/_stdint.h
 
 C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/sys/_stdint.h:
 
+../flappy.h:
+
+C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h:
+
 ../MultimodDrivers/multimod.h:
 
 ../MultimodDrivers/multimod_BMI160.h:
-
-C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h:
 
 C:/ti/TivaWare_C_Series-2.2.0.295/inc/tm4c123gh6pm.h:
 
@@ -108,7 +111,7 @@ C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/i2c.h:
 
 ../MultimodDrivers/multimod_uart.h:
 
-C:/Users/Aiden\ Z/Desktop/CCS_Workspace/lab4/uartstdio.h:
+C:/Users/Aiden\ Z/Desktop/CCS_Workspace/NintendoSwitch-RTOS/uartstdio.h:
 
 C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdarg.h:
 

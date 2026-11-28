@@ -63,14 +63,14 @@ int main(void) {
 
     // Add threads, initialize semaphores here!
     G8RTOS_AddThread(&Idle_Thread, 100, "idle");
-    G8RTOS_AddThread(&CamMove_Thread, 0, "camMove");
-    G8RTOS_AddThread(&Read_Buttons, 0, "button");
-    G8RTOS_AddThread(&Read_JoystickPress, 0, "joystick");
+    G8RTOS_AddThread(&Flappy_LogicThread, 0, "a");
+    G8RTOS_AddThread(&Flappy_DrawThread, 0, "b");
+    G8RTOS_AddThread(&Flappy_GameStatusThread, 0, "c");
+    G8RTOS_AddThread(&Flappy_JumpThread, 0, "d");
     
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
     G8RTOS_Add_APeriodicEvent(&GPIOD_Handler, 1, INT_GPIOD);
 
-    G8RTOS_Add_PeriodicEvent(Print_WorldCoords, 100, 0);
     G8RTOS_Add_PeriodicEvent(Get_Joystick, 100, 50);
           
     // Init semaphore
@@ -79,6 +79,8 @@ int main(void) {
     G8RTOS_InitSemaphore(&sem_SPI, 1);
     G8RTOS_InitSemaphore(&sem_KillCube, 1);
     G8RTOS_InitSemaphore(&sem_button, 1);
+    
+    G8RTOS_InitSemaphore(&sem_state, 1);
 
     // Event Semaphores
     G8RTOS_InitSemaphore(&sem_PCA9555, 0);

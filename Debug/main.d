@@ -32,7 +32,7 @@ main.obj: ../MultimodDrivers/multimod_i2c.h
 main.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/i2c.h
 main.obj: ../MultimodDrivers/multimod_OPT3001.h
 main.obj: ../MultimodDrivers/multimod_uart.h
-main.obj: C:/Users/Aiden\ Z/Desktop/CCS_Workspace/lab4/uartstdio.h
+main.obj: C:/Users/Aiden\ Z/Desktop/CCS_Workspace/NintendoSwitch-RTOS/uartstdio.h
 main.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdarg.h
 main.obj: ../MultimodDrivers/multimod_ST7789.h
 main.obj: ../MultimodDrivers/GFX_Library.h
@@ -118,7 +118,7 @@ C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/i2c.h:
 
 ../MultimodDrivers/multimod_uart.h:
 
-C:/Users/Aiden\ Z/Desktop/CCS_Workspace/lab4/uartstdio.h:
+C:/Users/Aiden\ Z/Desktop/CCS_Workspace/NintendoSwitch-RTOS/uartstdio.h:
 
 C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdarg.h:
 

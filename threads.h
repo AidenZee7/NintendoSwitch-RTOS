@@ -10,6 +10,7 @@
 
 #include "./G8RTOS/G8RTOS_Semaphores.h"
 
+
 /************************************Includes***************************************/
 
 /***********************************Semaphores**************************************/
@@ -21,19 +22,19 @@ semaphore_t sem_KillCube;
 semaphore_t sem_PCA9555; 
 semaphore_t sem_joystick;
 semaphore_t sem_button;
+semaphore_t sem_state;
 /***********************************Semaphores**************************************/
 
 
 /********************************Thread Functions***********************************/
 
 void Idle_Thread(void);
-void CamMove_Thread(void);
-void Cube_Thread(void);
-void Read_Buttons(void);
-void Read_JoystickPress(void);
+void Flappy_LogicThread(void);
+void Flappy_DrawThread(void);
+void Flappy_GameStatusThread(void);
+void Flappy_JumpThread(void);
 
 // Periodic Events
-void Print_WorldCoords(void);
 void Get_Joystick(void);
 
 // Aperiodic Events
