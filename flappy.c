@@ -26,6 +26,7 @@ void Flappy_Init(void){
     // Initialize score and state
     game.state = FLAPPY_READY;
     game.score = 0;
+
 }
 
 void Flappy_CheckCollision(void){

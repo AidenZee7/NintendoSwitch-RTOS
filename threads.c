@@ -151,6 +151,13 @@ void Flappy_GameStatusThread(void){
         if(game.state == FLAPPY_READY){
             game.state = FLAPPY_PLAYING;
         }
+        if(game.state == FLAPPY_LOST || game.state == FLAPPY_WIN){
+            Flappy_Init();
+            G8RTOS_WaitSemaphore(&sem_SPI);
+            ST7789_Fill(ST7789_BLACK);
+            G8RTOS_SignalSemaphore(&sem_SPI);
+            game.state = FLAPPY_READY;
+        }
         G8RTOS_SignalSemaphore(&sem_state);        
     }
 }
