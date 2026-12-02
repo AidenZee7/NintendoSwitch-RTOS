@@ -64,6 +64,7 @@ void Flappy_DrawThread(void){
         if(firstDraw){
             G8RTOS_WaitSemaphore(&sem_SPI);
             ST7789_Fill(ST7789_BLACK);
+
             G8RTOS_SignalSemaphore(&sem_SPI);
             previous = current;
             firstDraw = false;
@@ -202,6 +203,8 @@ void WHG_DrawThread(void){
 
         if(firstDraw){
             ST7789_Fill(ST7789_BLACK);
+            // Endzones
+            ST7789_DrawRectangle(SCREEN_W - ENDZONE_W - 20, 0, 10, SCREEN_H, ST7789_GREEN);
             firstDraw = false;
         }
         else{
@@ -245,6 +248,9 @@ void WHG_DrawThread(void){
                 ST7789_BLUE
             );
         }
+
+        // Endzones
+        ST7789_DrawRectangle(SCREEN_W - ENDZONE_W - 20, 0, 2, SCREEN_H, ST7789_GREEN);
 
         G8RTOS_SignalSemaphore(&sem_SPI);
 

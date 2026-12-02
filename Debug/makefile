@@ -10,12 +10,12 @@ GEN_OPTS__FLAG :=
 GEN_CMDS__FLAG := 
 
 ORDERED_OBJS += \
-"./draw_functions.obj" \
 "./flappy.obj" \
 "./main.obj" \
 "./threads.obj" \
 "./tm4c123gh6pm_startup_ccs.obj" \
 "./uartstdio.obj" \
+"./whg.obj" \
 "./G8RTOS/src/G8RTOS_CriticalSection.obj" \
 "./G8RTOS/src/G8RTOS_IPC.obj" \
 "./G8RTOS/src/G8RTOS_Scheduler.obj" \
@@ -175,8 +175,8 @@ NintendoSwitch-RTOS.out: $(OBJS) $(CMD_SRCS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(EXE_OUTPUTS__QUOTED)
-	-$(RM) "draw_functions.obj" "flappy.obj" "main.obj" "threads.obj" "tm4c123gh6pm_startup_ccs.obj" "uartstdio.obj" "G8RTOS\src\G8RTOS_CriticalSection.obj" "G8RTOS\src\G8RTOS_IPC.obj" "G8RTOS\src\G8RTOS_Scheduler.obj" "G8RTOS\src\G8RTOS_SchedulerASM.obj" "G8RTOS\src\G8RTOS_Semaphores.obj" "MiscFunctions\LinAlg\src\linalg.obj" "MiscFunctions\LinAlg\src\quaternions.obj" "MiscFunctions\LinAlg\src\vect3d.obj" "MiscFunctions\Shapes\src\cube.obj" "MultimodDrivers\src\GFX_Library.obj" "MultimodDrivers\src\multimod_BMI160.obj" "MultimodDrivers\src\multimod_LaunchpadButtons.obj" "MultimodDrivers\src\multimod_LaunchpadLED.obj" "MultimodDrivers\src\multimod_OPT3001.obj" "MultimodDrivers\src\multimod_ST7789.obj" "MultimodDrivers\src\multimod_buttons.obj" "MultimodDrivers\src\multimod_i2c.obj" "MultimodDrivers\src\multimod_joystick.obj" "MultimodDrivers\src\multimod_spi.obj" "MultimodDrivers\src\multimod_uart.obj" 
-	-$(RM) "draw_functions.d" "flappy.d" "main.d" "threads.d" "tm4c123gh6pm_startup_ccs.d" "uartstdio.d" "G8RTOS\src\G8RTOS_IPC.d" "G8RTOS\src\G8RTOS_Scheduler.d" "G8RTOS\src\G8RTOS_Semaphores.d" "MiscFunctions\LinAlg\src\linalg.d" "MiscFunctions\LinAlg\src\quaternions.d" "MiscFunctions\LinAlg\src\vect3d.d" "MiscFunctions\Shapes\src\cube.d" "MultimodDrivers\src\GFX_Library.d" "MultimodDrivers\src\multimod_BMI160.d" "MultimodDrivers\src\multimod_LaunchpadButtons.d" "MultimodDrivers\src\multimod_LaunchpadLED.d" "MultimodDrivers\src\multimod_OPT3001.d" "MultimodDrivers\src\multimod_ST7789.d" "MultimodDrivers\src\multimod_buttons.d" "MultimodDrivers\src\multimod_i2c.d" "MultimodDrivers\src\multimod_joystick.d" "MultimodDrivers\src\multimod_spi.d" "MultimodDrivers\src\multimod_uart.d" 
+	-$(RM) "flappy.obj" "main.obj" "threads.obj" "tm4c123gh6pm_startup_ccs.obj" "uartstdio.obj" "whg.obj" "G8RTOS\src\G8RTOS_CriticalSection.obj" "G8RTOS\src\G8RTOS_IPC.obj" "G8RTOS\src\G8RTOS_Scheduler.obj" "G8RTOS\src\G8RTOS_SchedulerASM.obj" "G8RTOS\src\G8RTOS_Semaphores.obj" "MiscFunctions\LinAlg\src\linalg.obj" "MiscFunctions\LinAlg\src\quaternions.obj" "MiscFunctions\LinAlg\src\vect3d.obj" "MiscFunctions\Shapes\src\cube.obj" "MultimodDrivers\src\GFX_Library.obj" "MultimodDrivers\src\multimod_BMI160.obj" "MultimodDrivers\src\multimod_LaunchpadButtons.obj" "MultimodDrivers\src\multimod_LaunchpadLED.obj" "MultimodDrivers\src\multimod_OPT3001.obj" "MultimodDrivers\src\multimod_ST7789.obj" "MultimodDrivers\src\multimod_buttons.obj" "MultimodDrivers\src\multimod_i2c.obj" "MultimodDrivers\src\multimod_joystick.obj" "MultimodDrivers\src\multimod_spi.obj" "MultimodDrivers\src\multimod_uart.obj" 
+	-$(RM) "flappy.d" "main.d" "threads.d" "tm4c123gh6pm_startup_ccs.d" "uartstdio.d" "whg.d" "G8RTOS\src\G8RTOS_IPC.d" "G8RTOS\src\G8RTOS_Scheduler.d" "G8RTOS\src\G8RTOS_Semaphores.d" "MiscFunctions\LinAlg\src\linalg.d" "MiscFunctions\LinAlg\src\quaternions.d" "MiscFunctions\LinAlg\src\vect3d.d" "MiscFunctions\Shapes\src\cube.d" "MultimodDrivers\src\GFX_Library.d" "MultimodDrivers\src\multimod_BMI160.d" "MultimodDrivers\src\multimod_LaunchpadButtons.d" "MultimodDrivers\src\multimod_LaunchpadLED.d" "MultimodDrivers\src\multimod_OPT3001.d" "MultimodDrivers\src\multimod_ST7789.d" "MultimodDrivers\src\multimod_buttons.d" "MultimodDrivers\src\multimod_i2c.d" "MultimodDrivers\src\multimod_joystick.d" "MultimodDrivers\src\multimod_spi.d" "MultimodDrivers\src\multimod_uart.d" 
 	-$(RM) "G8RTOS\src\G8RTOS_CriticalSection.d" "G8RTOS\src\G8RTOS_SchedulerASM.d" 
 	-@echo 'Finished clean'
 	-@echo ' '

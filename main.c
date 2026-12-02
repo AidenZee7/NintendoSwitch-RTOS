@@ -19,6 +19,7 @@
 #include <inc/hw_ints.h>
 #include <driverlib/fpu.h>
 #include "./flappy.h"
+#include "./whg.h"
 
 
 /************************************Includes***************************************/
@@ -80,6 +81,12 @@ int main(void) {
             G8RTOS_AddThread(&Flappy_JumpThread, 0, "d");
         break;
         case GAME_WHG:
+            WHG_Init();
+
+            G8RTOS_AddThread(&WHG_LogicThread, 0, "xxx");
+            G8RTOS_AddThread(&WHG_DrawThread, 0, "k");
+            G8RTOS_AddThread(&WHG_GameStatusThread, 0, "b");
+
         break;
     }
 
@@ -94,7 +101,7 @@ int main(void) {
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
     G8RTOS_Add_APeriodicEvent(&GPIOD_Handler, 1, INT_GPIOD);
 
-    G8RTOS_Add_PeriodicEvent(Get_Joystick, 100, 50);
+    G8RTOS_Add_PeriodicEvent(Get_Joystick, 50, 25);
           
     // Init semaphore
     G8RTOS_InitSemaphore(&sem_UART, 1);

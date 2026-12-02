@@ -15,6 +15,7 @@ threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/mach
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/sys/_stdint.h
 threads.obj: ../flappy.h
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h
+threads.obj: ../whg.h
 threads.obj: ../MultimodDrivers/multimod.h
 threads.obj: ../MultimodDrivers/multimod_BMI160.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/tm4c123gh6pm.h
@@ -82,6 +83,8 @@ C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/sys/_stdint.h:
 ../flappy.h:
 
 C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h:
+
+../whg.h:
 
 ../MultimodDrivers/multimod.h:
 

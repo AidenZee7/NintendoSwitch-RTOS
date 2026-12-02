@@ -36,6 +36,8 @@ void Flappy_GameStatusThread(void);
 void Flappy_JumpThread(void);
 
 void WHG_LogicThread(void);
+void WHG_DrawThread(void);
+void WHG_GameStatusThread(void);
 
 // Periodic Events
 void Get_Joystick(void);

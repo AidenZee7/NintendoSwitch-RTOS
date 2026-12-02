@@ -8,28 +8,28 @@ void WHG_Init(void){
     // Initialize player
     whggame.player.x = SPAWNPOINT_X;
     whggame.player.y = SPAWNPOINT_Y;
-    whggame.player.xsize = 4;
-    whggame.player.ysize = 4;
+    whggame.player.xsize = 16;
+    whggame.player.ysize = 16;
 
     // Initialize obstacles
     whggame.obstacles[0].x = 80;
     whggame.obstacles[1].x = 120;
     whggame.obstacles[2].x = 160;
     whggame.obstacles[3].x = 200;
-    whggame.obstacles[0].y = 160;
-    whggame.obstacles[1].y = 160;
+    whggame.obstacles[0].y = 80;
+    whggame.obstacles[1].y = 120;
     whggame.obstacles[2].y = 160;
-    whggame.obstacles[3].y = 160;
+    whggame.obstacles[3].y = 200;
     for(int i = 0; i < OBSTACLE_COUNT; i++){
-        whggame.obstacles[i].xsize = 4;
-        whggame.obstacles[i].ysize = 4;
+        whggame.obstacles[i].xsize = 9;
+        whggame.obstacles[i].ysize = 9;
     }
     whggame.obstacles[0].vx = 0;
     whggame.obstacles[1].vx = 0;
-    whggame.obstacles[2].vx = 4;
-    whggame.obstacles[3].vx = -4;
-    whggame.obstacles[0].vy = 4;
-    whggame.obstacles[1].vy = -4;
+    whggame.obstacles[2].vx = 16;
+    whggame.obstacles[3].vx = -16;
+    whggame.obstacles[0].vy = 16;
+    whggame.obstacles[1].vy = -16;
     whggame.obstacles[2].vy = 0;
     whggame.obstacles[3].vy = 0;
 
@@ -106,10 +106,10 @@ void WHG_MovePlayer(uint32_t joystick){
 
     // X movement
     if(joyX > JOYSTICK_CENTER + JOYSTICK_GRACE){
-        whggame.player.x += PLAYER_SPEED;
+        whggame.player.x -= PLAYER_SPEED;
     }
     else if(joyX < JOYSTICK_CENTER - JOYSTICK_GRACE){
-        whggame.player.x -= PLAYER_SPEED;
+        whggame.player.x += PLAYER_SPEED;
     }
 
     // Y movement
