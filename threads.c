@@ -204,7 +204,7 @@ void WHG_DrawThread(void){
         if(firstDraw){
             ST7789_Fill(ST7789_BLACK);
             // Endzones
-            ST7789_DrawRectangle(SCREEN_W - ENDZONE_W - 20, 0, 10, SCREEN_H, ST7789_GREEN);
+            ST7789_DrawRectangle(SCREEN_W - ENDZONE_W - 20, 0, 2, SCREEN_H, ST7789_GREEN);
             firstDraw = false;
         }
         else{
