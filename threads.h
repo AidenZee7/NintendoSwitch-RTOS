@@ -48,6 +48,7 @@ void NS_LogicThread(void);
 void NS_DrawThread(void);
 void NS_GameStatusThread(void);
 void Flappy_JumpThread(void);
+void NS_UARTThread(void);
         
 
 // Periodic Events

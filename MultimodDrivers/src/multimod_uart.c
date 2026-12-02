@@ -46,6 +46,31 @@ void UART_Init() {
     UARTStdioConfig(0, 115200, SysCtlClockGet());
 }
 
+void UART_BeagleBone_Init(){
+    // Enable port C
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOC);
+
+    // Enable UART4 module
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_UART4);
+
+    // Beagle is connected to PC4/5
+    GPIOPinConfigure(GPIO_PC4_U4RX);
+    GPIOPinConfigure(GPIO_PC5_U4TX);
+    GPIOPinTypeUART(GPIO_PORTC_BASE, 0b00110000);
+
+    // Set UART clock source
+    UARTClockSourceSet(UART4_BASE, UART_CLOCK_SYSTEM);
+
+    // Configure UART baud rate
+    UARTConfigSetExpClk(
+        UART4_BASE,
+        SysCtlClockGet(),
+        115200,
+        UART_CONFIG_STOP_ONE | UART_CONFIG_PAR_NONE | UART_CONFIG_WLEN_8
+    );
+
+
+}
 
 
 /********************************Public Functions***********************************/

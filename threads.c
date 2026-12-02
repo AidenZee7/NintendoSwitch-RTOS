@@ -9,6 +9,8 @@
 #include "./flappy.h"
 #include "./whg.h"
 #include "./console.h"
+#include <driverlib/uart.h>
+#include <inc/hw_memmap.h>
 #include "./MultimodDrivers/multimod.h"
 #include "./MiscFunctions/Shapes/inc/cube.h"
 #include "./MiscFunctions/LinAlg/inc/linalg.h"
@@ -675,7 +677,24 @@ void NS_GameSelection(void){
         }
     }
 }
+void NS_UARTThread(void){
+    while(1){
+        while(UARTCharsAvail(UART4_BASE)){
+            int32_t data = UARTCharGetNonBlocking(UART4_BASE);
 
+            if(data >= 0 && data <= GAME_WHG){
+                G8RTOS_WriteFIFO(2, (uint32_t)data);
+            }
+        }
+
+        sleep(10);
+    }
+}
+
+
+
+// delete below later
+/*
 void NS_TestThread(void){
     while(1){
         G8RTOS_WriteFIFO(2, GAME_FLAPPY);
@@ -685,6 +704,7 @@ void NS_TestThread(void){
         sleep(15000);
     }
 }
+*/
 
 // Periodic Events
 void Get_Joystick(void){

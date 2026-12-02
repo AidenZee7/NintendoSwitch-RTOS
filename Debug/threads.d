@@ -17,16 +17,16 @@ threads.obj: ../flappy.h
 threads.obj: C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h
 threads.obj: ../whg.h
 threads.obj: ../console.h
+threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/uart.h
+threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_memmap.h
 threads.obj: ../MultimodDrivers/multimod.h
 threads.obj: ../MultimodDrivers/multimod_BMI160.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/tm4c123gh6pm.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_types.h
-threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_memmap.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_i2c.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_gpio.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/gpio.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/sysctl.h
-threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/uart.h
 threads.obj: ../MultimodDrivers/multimod_i2c.h
 threads.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/i2c.h
 threads.obj: ../MultimodDrivers/multimod_OPT3001.h
@@ -89,6 +89,10 @@ C:/ti/ccs1280/ccs/tools/compiler/ti-cgt-arm_20.2.7.LTS/include/stdbool.h:
 
 ../console.h:
 
+C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/uart.h:
+
+C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_memmap.h:
+
 ../MultimodDrivers/multimod.h:
 
 ../MultimodDrivers/multimod_BMI160.h:
@@ -97,8 +101,6 @@ C:/ti/TivaWare_C_Series-2.2.0.295/inc/tm4c123gh6pm.h:
 
 C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_types.h:
 
-C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_memmap.h:
-
 C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_i2c.h:
 
 C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_gpio.h:
@@ -106,8 +108,6 @@ C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_gpio.h:
 C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/gpio.h:
 
 C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/sysctl.h:
-
-C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/uart.h:
 
 ../MultimodDrivers/multimod_i2c.h:
 

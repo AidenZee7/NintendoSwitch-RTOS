@@ -63,6 +63,7 @@ int main(void) {
     JOYSTICK_IntEnable();
     MultimodButtons_Init();
     ST7789_Init();
+    UART_BeagleBone_Init();
     G8RTOS_InitFIFO(0); // JOYSTICK_FIFO
     G8RTOS_InitFIFO(1); // SPAWNCOOR_FIFO
     G8RTOS_InitFIFO(2); // GAME_SELECTION
@@ -104,7 +105,8 @@ int main(void) {
     G8RTOS_AddThread(&NS_DrawThread, 0, "draw");
     G8RTOS_AddThread(&NS_GameStatusThread, 0, "status");
     G8RTOS_AddThread(&Flappy_JumpThread, 0, "jump");
-    G8RTOS_AddThread(&NS_TestThread, 0, "test"); 
+    // G8RTOS_AddThread(&NS_TestThread, 0, "test"); 
+    G8RTOS_AddThread(&NS_UARTThread, 0, "uart"); 
 
     // Add threads, initialize semaphores here!  
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
