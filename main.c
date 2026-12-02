@@ -20,6 +20,7 @@
 #include <driverlib/fpu.h>
 #include "./flappy.h"
 #include "./whg.h"
+#include "./console.h"
 
 
 /************************************Includes***************************************/
@@ -38,10 +39,6 @@
 
 /************************************MAIN*******************************************/
 
-typedef enum{
-    GAME_FLAPPY,
-    GAME_WHG
-} GameSelection;
 
 
 
@@ -68,12 +65,17 @@ int main(void) {
     ST7789_Init();
     G8RTOS_InitFIFO(0); // JOYSTICK_FIFO
     G8RTOS_InitFIFO(1); // SPAWNCOOR_FIFO
+    G8RTOS_InitFIFO(2); // GAME_SELECTION
 
-    GameSelection selectedGame = GAME_WHG;
+    /*
 
-    switch(selectedGame){
+    Console console;
+
+    console.selectedGame = GAME_WHG;
+
+    switch(console.selectedGame){
         case GAME_FLAPPY:
-            Flappy_Init();
+            
 
             G8RTOS_AddThread(&Flappy_LogicThread, 0, "a");
             G8RTOS_AddThread(&Flappy_DrawThread, 0, "b");
@@ -81,7 +83,7 @@ int main(void) {
             G8RTOS_AddThread(&Flappy_JumpThread, 0, "d");
         break;
         case GAME_WHG:
-            WHG_Init();
+            
 
             G8RTOS_AddThread(&WHG_LogicThread, 0, "xxx");
             G8RTOS_AddThread(&WHG_DrawThread, 0, "k");
@@ -89,15 +91,22 @@ int main(void) {
 
         break;
     }
+    */
+
+    console.selectedGame = GAME_FLAPPY;
+
+    WHG_Init();
+    Flappy_Init();
 
     G8RTOS_AddThread(&Idle_Thread, 100, "idle");
+    G8RTOS_AddThread(&NS_GameSelection, 0, "sel");
+    G8RTOS_AddThread(&NS_LogicThread, 0, "logic");
+    G8RTOS_AddThread(&NS_DrawThread, 0, "draw");
+    G8RTOS_AddThread(&NS_GameStatusThread, 0, "status");
+    G8RTOS_AddThread(&Flappy_JumpThread, 0, "jump");
+    G8RTOS_AddThread(&NS_TestThread, 0, "test"); 
 
-    
-
-
-    // Add threads, initialize semaphores here!
-    
-    
+    // Add threads, initialize semaphores here!  
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
     G8RTOS_Add_APeriodicEvent(&GPIOD_Handler, 1, INT_GPIOD);
 
@@ -112,6 +121,7 @@ int main(void) {
     
     G8RTOS_InitSemaphore(&sem_state, 1);
     G8RTOS_InitSemaphore(&sem_whgstate, 1);
+    G8RTOS_InitSemaphore(&sem_console, 1);
 
     // Event Semaphores
     G8RTOS_InitSemaphore(&sem_PCA9555, 0);

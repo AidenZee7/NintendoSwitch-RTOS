@@ -9,6 +9,7 @@ CMD_SRCS += \
 ../tm4c123gh6pm.cmd 
 
 C_SRCS += \
+../console.c \
 ../flappy.c \
 ../main.c \
 ../threads.c \
@@ -17,6 +18,7 @@ C_SRCS += \
 ../whg.c 
 
 C_DEPS += \
+./console.d \
 ./flappy.d \
 ./main.d \
 ./threads.d \
@@ -25,6 +27,7 @@ C_DEPS += \
 ./whg.d 
 
 OBJS += \
+./console.obj \
 ./flappy.obj \
 ./main.obj \
 ./threads.obj \
@@ -33,6 +36,7 @@ OBJS += \
 ./whg.obj 
 
 OBJS__QUOTED += \
+"console.obj" \
 "flappy.obj" \
 "main.obj" \
 "threads.obj" \
@@ -41,6 +45,7 @@ OBJS__QUOTED += \
 "whg.obj" 
 
 C_DEPS__QUOTED += \
+"console.d" \
 "flappy.d" \
 "main.d" \
 "threads.d" \
@@ -49,6 +54,7 @@ C_DEPS__QUOTED += \
 "whg.d" 
 
 C_SRCS__QUOTED += \
+"../console.c" \
 "../flappy.c" \
 "../main.c" \
 "../threads.c" \

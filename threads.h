@@ -24,12 +24,15 @@ semaphore_t sem_joystick;
 semaphore_t sem_button;
 semaphore_t sem_state;
 semaphore_t sem_whgstate;
+semaphore_t sem_console;
+
 /***********************************Semaphores**************************************/
 
 
 /********************************Thread Functions***********************************/
 
 void Idle_Thread(void);
+/*
 void Flappy_LogicThread(void);
 void Flappy_DrawThread(void);
 void Flappy_GameStatusThread(void);
@@ -38,6 +41,14 @@ void Flappy_JumpThread(void);
 void WHG_LogicThread(void);
 void WHG_DrawThread(void);
 void WHG_GameStatusThread(void);
+*/
+void NS_TestThread(void);
+void NS_GameSelection(void);
+void NS_LogicThread(void);
+void NS_DrawThread(void);
+void NS_GameStatusThread(void);
+void Flappy_JumpThread(void);
+        
 
 // Periodic Events
 void Get_Joystick(void);

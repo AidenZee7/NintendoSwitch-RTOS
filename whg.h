@@ -17,17 +17,6 @@
 // ENDZONES
 #define ENDZONE_W 20
 
-/*
-
-#define PIPE_WIDTH 8
-#define PIPE_GAP 100
-#define PIPE_VELOCITY -1
-#define BIRD_ACCELERATION 0.3f
-#define BIRD_JUMP_VELOCITY -4.8f
-
-#define BIRD_X_POS 120
-#define PIPE_SPACING 120
-*/
 
 typedef enum{
     WHG_READY,

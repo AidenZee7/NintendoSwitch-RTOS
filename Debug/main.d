@@ -55,6 +55,7 @@ main.obj: C:/ti/TivaWare_C_Series-2.2.0.295/inc/hw_ints.h
 main.obj: C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/fpu.h
 main.obj: ../flappy.h
 main.obj: ../whg.h
+main.obj: ../console.h
 
 ../main.c:
 
@@ -165,4 +166,6 @@ C:/ti/TivaWare_C_Series-2.2.0.295/driverlib/fpu.h:
 ../flappy.h:
 
 ../whg.h:
+
+../console.h:
 

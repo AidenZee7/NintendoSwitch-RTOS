@@ -8,6 +8,7 @@
 #include "./threads.h"
 #include "./flappy.h"
 #include "./whg.h"
+#include "./console.h"
 #include "./MultimodDrivers/multimod.h"
 #include "./MiscFunctions/Shapes/inc/cube.h"
 #include "./MiscFunctions/LinAlg/inc/linalg.h"
@@ -35,6 +36,7 @@ void Idle_Thread(void){
     while(1);
 }
 
+/*
 void Flappy_LogicThread(void){
     while(1){
         G8RTOS_WaitSemaphore(&sem_state);
@@ -277,6 +279,412 @@ void WHG_GameStatusThread(void){
     }
 }
 
+*/
+
+void NS_LogicThread(void){
+    while(1){
+
+        G8RTOS_WaitSemaphore(&sem_console);
+
+        switch(console.selectedGame){
+
+            case GAME_FLAPPY:
+
+                G8RTOS_WaitSemaphore(&sem_state);
+
+                if(game.state == FLAPPY_PLAYING){
+                    Flappy_HandleBirdGravity();
+                    Flappy_MovePipes();
+                    Flappy_CheckCollision();
+                    Flappy_CheckPipes();
+                    Flappy_CheckWin();
+                }
+
+                G8RTOS_SignalSemaphore(&sem_state);
+                break;
+
+            case GAME_WHG: {
+
+                G8RTOS_SignalSemaphore(&sem_console);
+
+                uint32_t joy = G8RTOS_ReadFIFO(0);
+
+                G8RTOS_WaitSemaphore(&sem_console);
+
+                if(console.selectedGame == GAME_WHG){
+
+                    G8RTOS_WaitSemaphore(&sem_whgstate);
+
+                    if(whggame.state == WHG_PLAYING){
+                        WHG_MovePlayer(joy);
+                        WHG_MoveObstacles();
+                        WHG_CheckCollision();
+                        WHG_CheckWin();
+                    }
+
+                    G8RTOS_SignalSemaphore(&sem_whgstate);
+                }
+                break;
+            }
+
+            case NONE:
+                break;
+        }
+
+        G8RTOS_SignalSemaphore(&sem_console);
+
+        sleep(30);
+    }
+}
+void NS_DrawThread(void){
+
+    Flappy_Game flappyPrevious;
+    Flappy_Game flappyCurrent;
+
+    WHG_Game whgPrevious;
+    WHG_Game whgCurrent;
+
+    bool firstDraw = true;
+    GameSelection previousGame = NONE;
+
+    uint32_t drawDelay = 30;
+
+    while(1){
+
+        G8RTOS_WaitSemaphore(&sem_console);
+
+        if(console.selectedGame != previousGame){
+            firstDraw = true;
+            previousGame = console.selectedGame;
+        }
+
+        switch(console.selectedGame){
+
+            case GAME_FLAPPY:
+
+                drawDelay = 50;
+
+                G8RTOS_WaitSemaphore(&sem_state);
+                flappyCurrent = game;
+                G8RTOS_SignalSemaphore(&sem_state);
+
+                if(firstDraw){
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+
+                    ST7789_Fill(ST7789_BLACK);
+
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+
+                    flappyPrevious = flappyCurrent;
+                    firstDraw = false;
+                }
+                else{
+                    if(flappyCurrent.state == FLAPPY_PLAYING){
+
+                        G8RTOS_WaitSemaphore(&sem_SPI);
+
+                        // Erase old bird
+                        ST7789_DrawRectangle(
+                            flappyPrevious.flappy_bird.x -
+                            (flappyPrevious.flappy_bird.xsize / 2),
+
+                            flappyPrevious.flappy_bird.y -
+                            (flappyPrevious.flappy_bird.ysize / 2),
+
+                            flappyPrevious.flappy_bird.xsize,
+                            flappyPrevious.flappy_bird.ysize,
+                            ST7789_BLACK);
+
+                        // Erase old pipes
+                        for(int i = 0; i < PIPE_COUNT; i++){
+
+                            // Check for clipping
+                            if(flappyPrevious.pipes[i].x < 0 ||
+                               flappyPrevious.pipes[i].x +
+                               PIPE_WIDTH >= SCREEN_W){
+                                continue;
+                            }
+
+                            // Top pipe
+                            ST7789_DrawRectangle(
+                                flappyPrevious.pipes[i].x,
+                                0,
+                                PIPE_WIDTH,
+                                flappyPrevious.pipes[i].gap_pos -
+                                PIPE_GAP,
+                                ST7789_BLACK);
+
+                            // Bottom pipe
+                            ST7789_DrawRectangle(
+                                flappyPrevious.pipes[i].x,
+                                flappyPrevious.pipes[i].gap_pos,
+                                PIPE_WIDTH,
+                                SCREEN_H -
+                                flappyPrevious.pipes[i].gap_pos,
+                                ST7789_BLACK);
+                        }
+
+                        // Draw bird
+                        ST7789_DrawRectangle(
+                            flappyCurrent.flappy_bird.x -
+                            (flappyCurrent.flappy_bird.xsize / 2),
+
+                            flappyCurrent.flappy_bird.y -
+                            (flappyCurrent.flappy_bird.ysize / 2),
+
+                            flappyCurrent.flappy_bird.xsize,
+                            flappyCurrent.flappy_bird.ysize,
+                            ST7789_BLUE);
+
+                        // Draw pipes
+                        for(int i = 0; i < PIPE_COUNT; i++){
+
+                            // Check for clipping
+                            if(flappyCurrent.pipes[i].x < 0 ||
+                               flappyCurrent.pipes[i].x +
+                               PIPE_WIDTH >= SCREEN_W){
+                                continue;
+                            }
+
+                            // Top pipe
+                            ST7789_DrawRectangle(
+                                flappyCurrent.pipes[i].x,
+                                0,
+                                PIPE_WIDTH,
+                                flappyCurrent.pipes[i].gap_pos -
+                                PIPE_GAP,
+                                ST7789_GREEN);
+
+                            // Bottom pipe
+                            ST7789_DrawRectangle(
+                                flappyCurrent.pipes[i].x,
+                                flappyCurrent.pipes[i].gap_pos,
+                                PIPE_WIDTH,
+                                SCREEN_H -
+                                flappyCurrent.pipes[i].gap_pos,
+                                ST7789_GREEN);
+                        }
+
+                        G8RTOS_SignalSemaphore(&sem_SPI);
+
+                        flappyPrevious = flappyCurrent;
+                    }
+                }
+
+                break;
+
+            case GAME_WHG:
+
+                drawDelay = 30;
+
+                G8RTOS_WaitSemaphore(&sem_whgstate);
+                whgCurrent = whggame;
+                G8RTOS_SignalSemaphore(&sem_whgstate);
+
+                G8RTOS_WaitSemaphore(&sem_SPI);
+
+                if(firstDraw){
+                    ST7789_Fill(ST7789_BLACK);
+
+                    // Endzones
+                    ST7789_DrawRectangle(
+                        SCREEN_W - ENDZONE_W - 20,
+                        0,
+                        2,
+                        SCREEN_H,
+                        ST7789_GREEN);
+
+                    firstDraw = false;
+                }
+                else{
+
+                    // Erase old player
+                    ST7789_DrawRectangle(
+                        whgPrevious.player.x -
+                        whgPrevious.player.xsize/2,
+
+                        whgPrevious.player.y -
+                        whgPrevious.player.ysize/2,
+
+                        whgPrevious.player.xsize,
+                        whgPrevious.player.ysize,
+                        ST7789_BLACK);
+
+                    // Erase old obstacles
+                    for(int i = 0; i < OBSTACLE_COUNT; i++){
+
+                        ST7789_DrawRectangle(
+                            whgPrevious.obstacles[i].x -
+                            whgPrevious.obstacles[i].xsize/2,
+
+                            whgPrevious.obstacles[i].y -
+                            whgPrevious.obstacles[i].ysize/2,
+
+                            whgPrevious.obstacles[i].xsize,
+                            whgPrevious.obstacles[i].ysize,
+                            ST7789_BLACK);
+                    }
+                }
+
+                // Draw player
+                ST7789_DrawRectangle(
+                    whgCurrent.player.x -
+                    whgCurrent.player.xsize/2,
+
+                    whgCurrent.player.y -
+                    whgCurrent.player.ysize/2,
+
+                    whgCurrent.player.xsize,
+                    whgCurrent.player.ysize,
+                    ST7789_RED);
+
+                // Draw obstacles
+                for(int i = 0; i < OBSTACLE_COUNT; i++){
+
+                    ST7789_DrawRectangle(
+                        whgCurrent.obstacles[i].x -
+                        whgCurrent.obstacles[i].xsize/2,
+
+                        whgCurrent.obstacles[i].y -
+                        whgCurrent.obstacles[i].ysize/2,
+
+                        whgCurrent.obstacles[i].xsize,
+                        whgCurrent.obstacles[i].ysize,
+                        ST7789_BLUE);
+                }
+
+                // Endzones
+                ST7789_DrawRectangle(
+                    SCREEN_W - ENDZONE_W - 20,
+                    0,
+                    2,
+                    SCREEN_H,
+                    ST7789_GREEN);
+
+                G8RTOS_SignalSemaphore(&sem_SPI);
+
+                whgPrevious = whgCurrent;
+
+                break;
+
+            case NONE:
+
+                drawDelay = 30;
+                break;
+        }
+
+        G8RTOS_SignalSemaphore(&sem_console);
+
+        sleep(drawDelay);
+    }
+}
+void NS_GameStatusThread(void){
+    while(1){
+
+        G8RTOS_WaitSemaphore(&sem_joystick);
+
+        G8RTOS_WaitSemaphore(&sem_console);
+
+        switch(console.selectedGame){
+
+            case GAME_FLAPPY:
+
+                G8RTOS_WaitSemaphore(&sem_state);
+
+                if(game.state == FLAPPY_READY){
+                    game.state = FLAPPY_PLAYING;
+                }
+
+                if(game.state == FLAPPY_LOST ||
+                   game.state == FLAPPY_WIN){
+
+                    Flappy_Init();
+
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+                    ST7789_Fill(ST7789_BLACK);
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+
+                    game.state = FLAPPY_READY;
+                }
+
+                G8RTOS_SignalSemaphore(&sem_state);
+
+                break;
+
+            case GAME_WHG:
+
+                G8RTOS_WaitSemaphore(&sem_whgstate);
+
+                if(whggame.state == WHG_READY){
+                    whggame.state = WHG_PLAYING;
+                }
+
+                if(whggame.state == WHG_WIN){
+
+                    WHG_Init();
+
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+                    ST7789_Fill(ST7789_BLACK);
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+
+                    whggame.state = WHG_READY;
+                }
+
+                G8RTOS_SignalSemaphore(&sem_whgstate);
+
+                break;
+
+            case NONE:
+                break;
+        }
+
+        G8RTOS_SignalSemaphore(&sem_console);
+    }
+}
+void Flappy_JumpThread(void){
+    while(1){
+
+        G8RTOS_WaitSemaphore(&sem_PCA9555);
+
+        G8RTOS_WaitSemaphore(&sem_console);
+
+        if(console.selectedGame == GAME_FLAPPY){
+
+            G8RTOS_WaitSemaphore(&sem_state);
+
+            if(game.state == FLAPPY_PLAYING){
+                Flappy_DoBirdJump();
+            }
+
+            G8RTOS_SignalSemaphore(&sem_state);
+        }
+
+        G8RTOS_SignalSemaphore(&sem_console);
+    }
+}
+void NS_GameSelection(void){
+    while(1){
+        uint32_t selection = G8RTOS_ReadFIFO(2);
+        if(selection > GAME_WHG){
+            // Invalid game
+        }
+        else{
+            G8RTOS_WaitSemaphore(&sem_console);
+            console.selectedGame = (GameSelection)selection;
+            G8RTOS_SignalSemaphore(&sem_console);
+        }
+    }
+}
+
+void NS_TestThread(void){
+    while(1){
+        G8RTOS_WriteFIFO(2, GAME_FLAPPY);
+        sleep(15000);
+
+        G8RTOS_WriteFIFO(2, GAME_WHG);
+        sleep(15000);
+    }
+}
 
 // Periodic Events
 void Get_Joystick(void){
