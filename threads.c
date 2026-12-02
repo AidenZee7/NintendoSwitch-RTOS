@@ -7,7 +7,7 @@
 
 #include "./threads.h"
 #include "./flappy.h"
-
+#include "./whg.h"
 #include "./MultimodDrivers/multimod.h"
 #include "./MiscFunctions/Shapes/inc/cube.h"
 #include "./MiscFunctions/LinAlg/inc/linalg.h"
@@ -172,6 +172,105 @@ void Flappy_JumpThread(void){
         G8RTOS_SignalSemaphore(&sem_state);
     }
 }
+
+void WHG_LogicThread(void){
+    while(1){
+        uint32_t joy = G8RTOS_ReadFIFO(0);
+        G8RTOS_WaitSemaphore(&sem_whgstate);
+        if(whggame.state == WHG_PLAYING){
+            WHG_MovePlayer(joy);
+            WHG_MoveObstacles();
+            WHG_CheckCollision();
+            WHG_CheckWin();
+        }
+        G8RTOS_SignalSemaphore(&sem_whgstate);
+        sleep(30);
+    }
+}
+
+void WHG_DrawThread(void){
+    WHG_Game previous;
+    WHG_Game current;
+    bool firstDraw = true;
+
+    while(1){
+        G8RTOS_WaitSemaphore(&sem_whgstate);
+        current = whggame;
+        G8RTOS_SignalSemaphore(&sem_whgstate);
+
+        G8RTOS_WaitSemaphore(&sem_SPI);
+
+        if(firstDraw){
+            ST7789_Fill(ST7789_BLACK);
+            firstDraw = false;
+        }
+        else{
+            // Erase old player
+            ST7789_DrawRectangle(
+                previous.player.x - previous.player.xsize/2,
+                previous.player.y - previous.player.ysize/2,
+                previous.player.xsize,
+                previous.player.ysize,
+                ST7789_BLACK
+            );
+
+            // Erase old obstacles
+            for(int i = 0; i < OBSTACLE_COUNT; i++){
+                ST7789_DrawRectangle(
+                    previous.obstacles[i].x - previous.obstacles[i].xsize/2,
+                    previous.obstacles[i].y - previous.obstacles[i].ysize/2,
+                    previous.obstacles[i].xsize,
+                    previous.obstacles[i].ysize,
+                    ST7789_BLACK
+                );
+            }
+        }
+
+        // Draw player
+        ST7789_DrawRectangle(
+            current.player.x - current.player.xsize/2,
+            current.player.y - current.player.ysize/2,
+            current.player.xsize,
+            current.player.ysize,
+            ST7789_RED
+        );
+
+        // Draw obstacles
+        for(int i = 0; i < OBSTACLE_COUNT; i++){
+            ST7789_DrawRectangle(
+                current.obstacles[i].x - current.obstacles[i].xsize/2,
+                current.obstacles[i].y - current.obstacles[i].ysize/2,
+                current.obstacles[i].xsize,
+                current.obstacles[i].ysize,
+                ST7789_BLUE
+            );
+        }
+
+        G8RTOS_SignalSemaphore(&sem_SPI);
+
+        previous = current;
+        sleep(30);
+    }
+}
+
+void WHG_GameStatusThread(void){
+    while(1){
+        G8RTOS_WaitSemaphore(&sem_joystick);
+        G8RTOS_WaitSemaphore(&sem_whgstate);
+        if(whggame.state == WHG_READY){
+            whggame.state = WHG_PLAYING;
+        }
+        if(whggame.state == WHG_WIN){ // replay
+            WHG_Init();
+            G8RTOS_WaitSemaphore(&sem_SPI);
+            ST7789_Fill(ST7789_BLACK);
+            G8RTOS_SignalSemaphore(&sem_SPI);
+            whggame.state = WHG_READY;
+        }
+        G8RTOS_SignalSemaphore(&sem_whgstate);        
+    }
+}
+
 
 // Periodic Events
 void Get_Joystick(void){

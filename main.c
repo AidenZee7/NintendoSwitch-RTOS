@@ -37,6 +37,13 @@
 
 /************************************MAIN*******************************************/
 
+typedef enum{
+    GAME_FLAPPY,
+    GAME_WHG
+} GameSelection;
+
+
+
 // Be sure to add in your source files from previous labs into "MultimodDrivers/src/"!
 // If you made any modifications to the corresponding header files, be sure to update
 // those, too.
@@ -60,15 +67,29 @@ int main(void) {
     ST7789_Init();
     G8RTOS_InitFIFO(0); // JOYSTICK_FIFO
     G8RTOS_InitFIFO(1); // SPAWNCOOR_FIFO
-    Flappy_Init();
+
+    GameSelection selectedGame = GAME_WHG;
+
+    switch(selectedGame){
+        case GAME_FLAPPY:
+            Flappy_Init();
+
+            G8RTOS_AddThread(&Flappy_LogicThread, 0, "a");
+            G8RTOS_AddThread(&Flappy_DrawThread, 0, "b");
+            G8RTOS_AddThread(&Flappy_GameStatusThread, 0, "c");
+            G8RTOS_AddThread(&Flappy_JumpThread, 0, "d");
+        break;
+        case GAME_WHG:
+        break;
+    }
+
+    G8RTOS_AddThread(&Idle_Thread, 100, "idle");
+
+    
 
 
     // Add threads, initialize semaphores here!
-    G8RTOS_AddThread(&Idle_Thread, 100, "idle");
-    G8RTOS_AddThread(&Flappy_LogicThread, 0, "a");
-    G8RTOS_AddThread(&Flappy_DrawThread, 0, "b");
-    G8RTOS_AddThread(&Flappy_GameStatusThread, 0, "c");
-    G8RTOS_AddThread(&Flappy_JumpThread, 0, "d");
+    
     
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
     G8RTOS_Add_APeriodicEvent(&GPIOD_Handler, 1, INT_GPIOD);
@@ -83,6 +104,7 @@ int main(void) {
     G8RTOS_InitSemaphore(&sem_button, 1);
     
     G8RTOS_InitSemaphore(&sem_state, 1);
+    G8RTOS_InitSemaphore(&sem_whgstate, 1);
 
     // Event Semaphores
     G8RTOS_InitSemaphore(&sem_PCA9555, 0);
@@ -91,7 +113,6 @@ int main(void) {
 
     // Floating Point test
     FPUStackingDisable();
-    //FPULazyStackingDisable();
 
     // launch your RTOS!
     G8RTOS_Launch();

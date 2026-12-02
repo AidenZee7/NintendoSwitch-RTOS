@@ -23,6 +23,7 @@ semaphore_t sem_PCA9555;
 semaphore_t sem_joystick;
 semaphore_t sem_button;
 semaphore_t sem_state;
+semaphore_t sem_whgstate;
 /***********************************Semaphores**************************************/
 
 
@@ -33,6 +34,8 @@ void Flappy_LogicThread(void);
 void Flappy_DrawThread(void);
 void Flappy_GameStatusThread(void);
 void Flappy_JumpThread(void);
+
+void WHG_LogicThread(void);
 
 // Periodic Events
 void Get_Joystick(void);
