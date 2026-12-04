@@ -288,13 +288,20 @@ void NS_LogicThread(void){
 
         G8RTOS_WaitSemaphore(&sem_console);
 
+        // Sleep if not in game state
+        if(console.consoleState != CONSOLE_PLAYING){
+            G8RTOS_SignalSemaphore(&sem_console);
+            sleep(30);
+            continue;
+        }
+
         switch(console.selectedGame){
 
             case GAME_FLAPPY:
 
                 G8RTOS_WaitSemaphore(&sem_state);
 
-                if(game.state == FLAPPY_PLAYING){
+                if(game.state == FLAPPY_PLAYING && console.consoleState == CONSOLE_PLAYING){
                     Flappy_HandleBirdGravity();
                     Flappy_MovePipes();
                     Flappy_CheckCollision();
@@ -313,7 +320,7 @@ void NS_LogicThread(void){
 
                 G8RTOS_WaitSemaphore(&sem_console);
 
-                if(console.selectedGame == GAME_WHG){
+                if(console.selectedGame == GAME_WHG && console.consoleState == CONSOLE_PLAYING){
 
                     G8RTOS_WaitSemaphore(&sem_whgstate);
 
@@ -340,27 +347,67 @@ void NS_LogicThread(void){
 }
 void NS_DrawThread(void){
 
+    // Game Obj
     Flappy_Game flappyPrevious;
     Flappy_Game flappyCurrent;
-
     WHG_Game whgPrevious;
     WHG_Game whgCurrent;
 
     bool firstDraw = true;
     GameSelection previousGame = NONE;
-
+    ConsoleSelection previousState = CONSOLE_LOCKED;
+    bool previousUnlocked = false;
+    GameSelection selected;
+    ConsoleSelection state;
+    bool unlocked;
     uint32_t drawDelay = 30;
 
     while(1){
 
         G8RTOS_WaitSemaphore(&sem_console);
+        selected = console.selectedGame;
+        state = console.consoleState;
+        unlocked = console.unlockedFace;
+        G8RTOS_SignalSemaphore(&sem_console);
 
-        if(console.selectedGame != previousGame){
+        // Changes
+        if(selected != previousGame || state != previousState || unlocked != previousUnlocked){
+            previousGame = selected;
+            previousState = state;
+            previousUnlocked = unlocked;
             firstDraw = true;
-            previousGame = console.selectedGame;
         }
 
-        switch(console.selectedGame){
+        // Screen Draw Logic
+        switch(state){
+            case CONSOLE_LOCKED:
+                if(firstDraw){
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+                    Console_DrawLockScreen(unlocked);
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+                    firstDraw = false;
+    
+                }
+                sleep(drawDelay);
+                continue;
+            
+            case CONSOLE_HOME:
+                if(firstDraw){
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+                    Console_DrawHomeScreen(selected);
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+                    firstDraw = false;
+    
+                }
+                sleep(drawDelay);
+                continue;
+            
+            default:
+                break;
+        }
+
+        // Game Draw Logic
+        switch(selected){
 
             case GAME_FLAPPY:
 
@@ -575,8 +622,6 @@ void NS_DrawThread(void){
                 break;
         }
 
-        G8RTOS_SignalSemaphore(&sem_console);
-
         sleep(drawDelay);
     }
 }
@@ -584,8 +629,12 @@ void NS_GameStatusThread(void){
     while(1){
 
         G8RTOS_WaitSemaphore(&sem_joystick);
-
         G8RTOS_WaitSemaphore(&sem_console);
+
+        if(console.consoleState != CONSOLE_PLAYING){
+            G8RTOS_SignalSemaphore(&sem_console);
+            continue;
+        }
 
         switch(console.selectedGame){
 
@@ -647,18 +696,51 @@ void Flappy_JumpThread(void){
     while(1){
 
         G8RTOS_WaitSemaphore(&sem_PCA9555);
+        sleep(20); // for debounce
+
+        // Only detect if button 1 is pressed
+        G8RTOS_WaitSemaphore(&sem_I2CA);
+        uint16_t buttons = MultimodButtons_Get();
+        G8RTOS_SignalSemaphore(&sem_I2CA);
+        if((buttons & 0x0002) != 0){ // active low
+            continue;
+        }
 
         G8RTOS_WaitSemaphore(&sem_console);
+        switch(console.consoleState){
+            case CONSOLE_LOCKED:
+                if(console.unlockedFace){
+                    console.consoleState = CONSOLE_HOME;
+                }
+                break;
+            
+            case CONSOLE_HOME:
+                if(console.selectedGame == GAME_FLAPPY){
+                    G8RTOS_WaitSemaphore(&sem_state);
+                    Flappy_Init();
+                    game.state = FLAPPY_PLAYING;
+                    G8RTOS_SignalSemaphore(&sem_state);
+                    console.consoleState = CONSOLE_PLAYING;
+                }
+                else if(console.selectedGame == GAME_WHG){
+                    G8RTOS_WaitSemaphore(&sem_whgstate);
+                    WHG_Init();
+                    whggame.state = WHG_PLAYING;
+                    G8RTOS_SignalSemaphore(&sem_whgstate);
+                    console.consoleState = CONSOLE_PLAYING;
+                }
+                break;
+            
+            case CONSOLE_PLAYING:
+                if(console.selectedGame == GAME_FLAPPY){
+                    G8RTOS_WaitSemaphore(&sem_state);
+                    if(game.state == FLAPPY_PLAYING){
+                        Flappy_DoBirdJump();
+                    }
+                    G8RTOS_SignalSemaphore(&sem_state);
+                }
+                break;
 
-        if(console.selectedGame == GAME_FLAPPY){
-
-            G8RTOS_WaitSemaphore(&sem_state);
-
-            if(game.state == FLAPPY_PLAYING){
-                Flappy_DoBirdJump();
-            }
-
-            G8RTOS_SignalSemaphore(&sem_state);
         }
 
         G8RTOS_SignalSemaphore(&sem_console);
@@ -672,7 +754,13 @@ void NS_GameSelection(void){
         }
         else{
             G8RTOS_WaitSemaphore(&sem_console);
-            console.selectedGame = (GameSelection)selection;
+            if(console.selectedGame != (GameSelection)selection){
+                console.selectedGame = (GameSelection)selection;
+                if(console.consoleState != CONSOLE_LOCKED){
+                    console.consoleState = CONSOLE_HOME;
+                }
+            }
+            
             G8RTOS_SignalSemaphore(&sem_console);
         }
     }

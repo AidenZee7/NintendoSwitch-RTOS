@@ -21,9 +21,12 @@ typedef enum{
 typedef struct{
     GameSelection selectedGame;
     ConsoleSelection consoleState;
+    bool unlockedFace;
 } Console;
 
 extern Console console;
+
+void Console_DrawLockScreen(bool unlocked);
 
 #endif
 
