@@ -6,7 +6,7 @@
 Console console = {
     .selectedGame = NONE,
     .consoleState = CONSOLE_LOCKED,
-    .unlockedFace = _TRUNCATE
+    .unlockedFace = true
 };
 
 void Console_DrawLockScreen(bool unlocked){
@@ -25,12 +25,13 @@ void Console_DrawLockScreen(bool unlocked){
     display_printString((uint8_t*)"Face ID");
 
     // unlocked/locked
-    display_setCursor(48, 135);
     if(unlocked == true){
+        display_setCursor(48, 135);
         display_setTextColor(ST7789_GREEN);
         display_printString((uint8_t*)"Unlocked");
     }
     else{
+        display_setCursor(65, 135);
         display_setTextColor(ST7789_RED);
         display_printString((uint8_t*)"Locked");
     }

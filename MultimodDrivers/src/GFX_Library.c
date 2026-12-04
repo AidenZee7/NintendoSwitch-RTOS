@@ -844,29 +844,45 @@ void display_print(uint8_t c) {
     return;
   }
 
-  for(uint8_t i = 0; i < 5; i++ ) {
+  for(uint8_t i = 0; i < 5; i++){
     uint8_t line = font[c][i];
-    for(uint8_t j = 0; j < 8; j++, line >>= 1) {
-      if(line & 1) {
-        if(textsize == 1)
-          display_drawPixel(cursor_x + i, cursor_y - j, textcolor);
-        else
-          display_fillRect(cursor_x + i * textsize, cursor_y - j * textsize, textsize, textsize, textcolor);
-      } 
-      else 
-        if(textbgcolor != textcolor) {
-          if(textsize == 1)
-            display_drawPixel(cursor_x + i, cursor_y - j, textbgcolor);
-          else
-            display_fillRect(cursor_x + i * textsize, cursor_y + j - textsize, textsize, textsize, textbgcolor);
+
+    for(uint8_t j = 0; j < 8; j++, line >>= 1){
+
+        uint16_t x = display_width - 1 - (cursor_x + i);
+        uint16_t scaled_x = display_width - 
+                            (cursor_x + (i + 1) * textsize);
+
+        if(line & 1){
+
+            if(textsize == 1)
+                display_drawPixel(x, cursor_y + j, textcolor);
+            else
+                display_fillRect(scaled_x,
+                                 cursor_y + j * textsize,
+                                 textsize, textsize, textcolor);
+        }
+        else if(textbgcolor != textcolor){
+
+            if(textsize == 1)
+                display_drawPixel(x, cursor_y + j, textbgcolor);
+            else
+                display_fillRect(scaled_x,
+                                 cursor_y + j * textsize,
+                                 textsize, textsize, textbgcolor);
         }
     }
-  }
+}
 
-  if(textbgcolor != textcolor) {  // If opaque, draw vertical line for last column
-    if(textsize == 1)  display_drawVLine(cursor_x + 5, cursor_y, 8, textbgcolor);
-    else               display_fillRect(cursor_x + 5 * textsize, cursor_y, textsize, 8 * textsize, textbgcolor);
-  }
+  if(textbgcolor != textcolor){
+    if(textsize == 1)
+        display_drawVLine(display_width - 1 - (cursor_x + 5),
+                          cursor_y, 8, textbgcolor);
+    else
+        display_fillRect(display_width - (cursor_x + 6 * textsize),
+                         cursor_y,
+                         textsize, 8 * textsize, textbgcolor);
+}
 
   cursor_x += textsize * 6;
 
