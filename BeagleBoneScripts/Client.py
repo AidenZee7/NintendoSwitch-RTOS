@@ -65,6 +65,7 @@ if __name__ == "__main__":
         FRAME_BYTES = 76809
 
         # Handling data
+        face_unlocked = False
         while True:
             # Receive data from Server
             data = b""
@@ -88,8 +89,9 @@ if __name__ == "__main__":
             faces = face_detect(downscaled_frame, faceCascade)
             print("Frame received successfully!")
             print("Faces detected:", len(faces))
-            if len(faces) > 0:
+            if len(faces) > 0 and not face_unlocked:
                 UARTConfig.write(bytes([4]))
+                face_unlocked = True
 
             # Send how many faces
             client_socket.sendall(struct.pack("<H", len(faces)))
