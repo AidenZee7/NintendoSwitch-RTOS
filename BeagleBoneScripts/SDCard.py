@@ -24,20 +24,34 @@ def detect_game():
     # Success/fail
     return game if game in (1, 2) else 0
 
-if __name__ == "__main__":
+def monitor_games(send_game, stop_event):
     prev_game = -1
-    while True:
-        try:
-            current_game = detect_game()
-            if current_game != prev_game:
-                print(f"Game Detected: {current_game}")
-                prev_game = current_game
+    card_read = False
 
-        # For cmd fails and cartridge errors
+    while not stop_event.is_set():
+        try:
+            # No SD card
+            if not os.path.exists(SD_Device):
+                curr_game = 0
+                card_read = False
+
+            # New SD card
+            elif not card_read:
+                curr_game = detect_game()
+                card_read = curr_game in (1, 2)
+
+            # Same SD card
+            else:
+                curr_game = prev_game
+
+            # Check for game change
+            if curr_game != prev_game:
+                print(f"New Game Detected: {curr_game}")
+                send_game(curr_game)
+                prev_game = curr_game
+
         except (OSError, ValueError, subprocess.CalledProcessError):
+            card_read = False
             print("Read Error")
 
-        time.sleep(1) # 1s
-        
-    
-    
+        time.sleep(0.25)

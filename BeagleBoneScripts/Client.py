@@ -6,6 +6,8 @@ import serial
 import cv2
 import argparse
 import numpy as np
+import threading
+from SDCard import monitor_games
 
 from struct import *
 
@@ -57,12 +59,26 @@ if __name__ == "__main__":
         stopbits=serial.STOPBITS_ONE,
         timeout=1
     )
+    
+    uart_mutex = threading.Lock() # cartridge shares with camera
+    stop_event = threading.Event()
+
+    # checks for mutex
+    def send_uart(command):
+        with uart_mutex:
+            UARTConfig.write(bytes([command]))
+            
+    sd_thread = None
 
     try:
         # Connect to the server
         client_socket.connect((HOST, PORT))
         print("Connected to server at {}:{}".format(HOST, PORT))
         FRAME_BYTES = 76809
+        
+        # SD Card Thread
+        sd_thread = threading.Thread(target=monitor_games, args=(send_uart, stop_event))
+        sd_thread.start()
 
         # Handling data
         face_unlocked = False
@@ -90,7 +106,7 @@ if __name__ == "__main__":
             print("Frame received successfully!")
             print("Faces detected:", len(faces))
             if len(faces) > 0 and not face_unlocked:
-                UARTConfig.write(bytes([4]))
+                send_uart(4)
                 face_unlocked = True
 
             # Send how many faces
@@ -111,6 +127,11 @@ if __name__ == "__main__":
     except Exception as e:
         print("Error: {}".format(e))
     finally:
+        # Stop sd card
+        stop_event.set()
+        if sd_thread is not None and sd_thread.is_alive():
+            sd_thread.join()        
+        
         # Close the client socket
         client_socket.close()
         UARTConfig.close()
