@@ -4,7 +4,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// ===== DEFINES ===== 
+// ===== UART KEYS ===== 
+#define UART_UNLOCK_FACE 4
+#define UART_LOCK_FACE 5
 
 typedef enum{
     NONE = 0,

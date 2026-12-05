@@ -6,7 +6,7 @@
 Console console = {
     .selectedGame = NONE,
     .consoleState = CONSOLE_LOCKED,
-    .unlockedFace = true
+    .unlockedFace = false
 };
 
 void Console_DrawLockScreen(bool unlocked){

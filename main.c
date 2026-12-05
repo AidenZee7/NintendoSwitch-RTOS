@@ -94,8 +94,6 @@ int main(void) {
     }
     */
 
-    console.selectedGame = GAME_FLAPPY;
-
     WHG_Init();
     Flappy_Init();
 

@@ -773,6 +773,11 @@ void NS_UARTThread(void){
             if(data >= 0 && data <= GAME_WHG){
                 G8RTOS_WriteFIFO(2, (uint32_t)data);
             }
+            else if(data == UART_UNLOCK_FACE){
+                G8RTOS_WaitSemaphore(&sem_console);
+                console.unlockedFace = true;
+                G8RTOS_SignalSemaphore(&sem_console);
+            }
         }
 
         sleep(10);
