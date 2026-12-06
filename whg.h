@@ -8,7 +8,7 @@
 #define SCREEN_W 240
 #define SCREEN_H 320
 #define OBSTACLE_COUNT 4
-#define SPAWNPOINT_X 40
+#define SPAWNPOINT_X 10
 #define SPAWNPOINT_Y 160
 #define PLAYER_SPEED 2
 #define JOYSTICK_CENTER 2048

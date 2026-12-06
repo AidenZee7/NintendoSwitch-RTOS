@@ -13,6 +13,19 @@
 
 /************************************Includes***************************************/
 
+#define TILE_SIZE 20
+
+#define WHG_TILE_LIGHT 0xFFFF
+#define WHG_TILE_DARK  0xF69A
+#define WHG_SAFE_GREEN 0xA734
+
+#define FLAPPY_SKY          0xEE4F
+#define FLAPPY_YELLOW       0x2EFF
+#define FLAPPY_ORANGE       0x1C7F
+#define FLAPPY_PIPE_LIGHT   0x4732
+#define FLAPPY_PIPE_GREEN   0x45A7
+#define FLAPPY_PIPE_DARK    0x2BC2
+
 /***********************************Semaphores**************************************/
 
 semaphore_t sem_UART;
@@ -49,6 +62,10 @@ void NS_DrawThread(void);
 void NS_GameStatusThread(void);
 void Flappy_JumpThread(void);
 void NS_UARTThread(void);
+void WHG_DrawBackground(void);
+void WHG_RestoreBackground(int x, int y, int w, int h);
+void Flappy_DrawBird(int x, int y);
+void Flappy_DrawPipe(int x, int y, int h);
         
 
 // Periodic Events

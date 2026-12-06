@@ -18,6 +18,8 @@
 #include "./MiscFunctions/LinAlg/inc/vect3d.h"
 #include "./MultimodDrivers/GFX_Library.h"
 
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -346,6 +348,102 @@ void NS_LogicThread(void){
         sleep(30);
     }
 }
+
+
+void WHG_DrawBackground(void){
+
+    for(int y = 0; y < SCREEN_H; y += TILE_SIZE){
+        for(int x = 0; x < SCREEN_W; x += TILE_SIZE){
+
+            uint16_t color;
+
+            if(x < ENDZONE_W || x >= SCREEN_W - ENDZONE_W){
+                color = WHG_SAFE_GREEN;
+            }
+            else if((x / TILE_SIZE + y / TILE_SIZE) % 2 == 0){
+                color = WHG_TILE_LIGHT;
+            }
+            else{
+                color = WHG_TILE_DARK;
+            }
+
+            ST7789_DrawRectangle(x, y, TILE_SIZE,
+                                 TILE_SIZE, color);
+        }
+    }
+}
+
+
+void WHG_RestoreBackground(int x, int y, int w, int h){
+
+    int xEnd = x + w;
+    int yEnd = y + h;
+
+    if(x < 0) x = 0;
+    if(y < 0) y = 0;
+    if(xEnd > SCREEN_W) xEnd = SCREEN_W;
+    if(yEnd > SCREEN_H) yEnd = SCREEN_H;
+
+    for(int row = y; row < yEnd; row++){
+
+        int col = x;
+
+        while(col < xEnd){
+
+            uint16_t color;
+
+            if(col < ENDZONE_W ||
+               col >= SCREEN_W - ENDZONE_W){
+                color = WHG_SAFE_GREEN;
+            }
+            else if((col / TILE_SIZE +
+                     row / TILE_SIZE) % 2 == 0){
+                color = WHG_TILE_LIGHT;
+            }
+            else{
+                color = WHG_TILE_DARK;
+            }
+
+            // Find the next tile boundary
+            int nextCol = ((col / TILE_SIZE) + 1) * TILE_SIZE;
+
+            if(nextCol > xEnd){
+                nextCol = xEnd;
+            }
+
+            ST7789_DrawRectangle(col, row,
+                                 nextCol - col, 1, color);
+
+            col = nextCol;
+        }
+    }
+}
+
+void Flappy_DrawBird(int x, int y){
+    ST7789_DrawRectangle(x + 1, y + 1, 7, 7, ST7789_BLACK);
+
+    // Body
+    ST7789_DrawRectangle(x + 2, y + 2, 5, 5, FLAPPY_YELLOW);
+
+    // Eye
+    ST7789_DrawRectangle(x + 4, y + 2, 3, 3, ST7789_WHITE);
+
+    // Pupil
+    ST7789_DrawRectangle(x + 6, y + 3, 1, 2, ST7789_BLACK);
+
+    // Beak
+    ST7789_DrawRectangle(x + 6, y + 5, 3, 2, FLAPPY_ORANGE);
+
+    // Wing
+    ST7789_DrawRectangle(x + 1, y + 4, 3, 2, FLAPPY_YELLOW);
+}
+
+void Flappy_DrawPipe(int x, int y, int h){
+    ST7789_DrawRectangle(x, y, 2, h, FLAPPY_PIPE_LIGHT);
+    ST7789_DrawRectangle(x + 2, y, PIPE_WIDTH - 4, h, FLAPPY_PIPE_GREEN);
+    ST7789_DrawRectangle(x + PIPE_WIDTH - 2, y, 2, h, FLAPPY_PIPE_DARK);
+}
+
 void NS_DrawThread(void){
 
     // Game Obj
@@ -421,7 +519,7 @@ void NS_DrawThread(void){
                 if(firstDraw){
                     G8RTOS_WaitSemaphore(&sem_SPI);
 
-                    ST7789_Fill(ST7789_BLACK);
+                    ST7789_Fill(FLAPPY_SKY);
 
                     G8RTOS_SignalSemaphore(&sem_SPI);
 
@@ -443,7 +541,7 @@ void NS_DrawThread(void){
 
                             flappyPrevious.flappy_bird.xsize,
                             flappyPrevious.flappy_bird.ysize,
-                            ST7789_BLACK);
+                            FLAPPY_SKY);
 
                         // Erase old pipes
                         for(int i = 0; i < PIPE_COUNT; i++){
@@ -462,7 +560,7 @@ void NS_DrawThread(void){
                                 PIPE_WIDTH,
                                 flappyPrevious.pipes[i].gap_pos -
                                 PIPE_GAP,
-                                ST7789_BLACK);
+                                FLAPPY_SKY);
 
                             // Bottom pipe
                             ST7789_DrawRectangle(
@@ -471,20 +569,11 @@ void NS_DrawThread(void){
                                 PIPE_WIDTH,
                                 SCREEN_H -
                                 flappyPrevious.pipes[i].gap_pos,
-                                ST7789_BLACK);
+                                FLAPPY_SKY);
                         }
 
                         // Draw bird
-                        ST7789_DrawRectangle(
-                            flappyCurrent.flappy_bird.x -
-                            (flappyCurrent.flappy_bird.xsize / 2),
-
-                            flappyCurrent.flappy_bird.y -
-                            (flappyCurrent.flappy_bird.ysize / 2),
-
-                            flappyCurrent.flappy_bird.xsize,
-                            flappyCurrent.flappy_bird.ysize,
-                            ST7789_BLUE);
+                        Flappy_DrawBird(flappyCurrent.flappy_bird.x - (flappyCurrent.flappy_bird.xsize / 2), flappyCurrent.flappy_bird.y - (flappyCurrent.flappy_bird.ysize / 2));
 
                         // Draw pipes
                         for(int i = 0; i < PIPE_COUNT; i++){
@@ -497,22 +586,10 @@ void NS_DrawThread(void){
                             }
 
                             // Top pipe
-                            ST7789_DrawRectangle(
-                                flappyCurrent.pipes[i].x,
-                                0,
-                                PIPE_WIDTH,
-                                flappyCurrent.pipes[i].gap_pos -
-                                PIPE_GAP,
-                                ST7789_GREEN);
+                            Flappy_DrawPipe(flappyCurrent.pipes[i].x, 0, flappyCurrent.pipes[i].gap_pos - PIPE_GAP);
 
                             // Bottom pipe
-                            ST7789_DrawRectangle(
-                                flappyCurrent.pipes[i].x,
-                                flappyCurrent.pipes[i].gap_pos,
-                                PIPE_WIDTH,
-                                SCREEN_H -
-                                flappyCurrent.pipes[i].gap_pos,
-                                ST7789_GREEN);
+                            Flappy_DrawPipe(flappyCurrent.pipes[i].x, flappyCurrent.pipes[i].gap_pos, SCREEN_H - flappyCurrent.pipes[i].gap_pos);
                         }
 
                         G8RTOS_SignalSemaphore(&sem_SPI);
@@ -522,21 +599,22 @@ void NS_DrawThread(void){
                 }
 
                 // Display score
-                if(flappyCurrent.state == FLAPPY_PLAYING || flappyCurrent.score != flappyPrevious.score){
-                    char scoreText[16] = "Score: 00";
+
+                if(flappyCurrent.state == FLAPPY_PLAYING){
+
+                    char scoreText[] = "Score: 00";
+
                     scoreText[7] = '0' + (flappyCurrent.score / 10);
                     scoreText[8] = '0' + (flappyCurrent.score % 10);
 
                     G8RTOS_WaitSemaphore(&sem_SPI);
 
                     display_setTextSize(2);
-                    display_setTextColorBg(ST7789_WHITE, ST7789_BLACK);
-                    display_setCursor(14, 35);
+                    display_setTextColorBg(ST7789_BLACK, FLAPPY_SKY);
+                    display_setCursor(66, 25);
                     display_printString((uint8_t*)scoreText);
 
                     G8RTOS_SignalSemaphore(&sem_SPI);
-
-                    flappyPrevious.score = flappyCurrent.score;
                 }
                 break;
 
@@ -551,46 +629,31 @@ void NS_DrawThread(void){
                 G8RTOS_WaitSemaphore(&sem_SPI);
 
                 if(firstDraw){
-                    ST7789_Fill(ST7789_BLACK);
 
-                    // Endzones
-                    ST7789_DrawRectangle(
-                        SCREEN_W - ENDZONE_W - 20,
-                        0,
-                        2,
-                        SCREEN_H,
-                        ST7789_GREEN);
-
+                    WHG_DrawBackground();
                     firstDraw = false;
                 }
                 else{
-
-                    // Erase old player
-                    ST7789_DrawRectangle(
+                    // Background under prev player
+                    WHG_RestoreBackground(
                         whgPrevious.player.x -
                         whgPrevious.player.xsize/2,
-
                         whgPrevious.player.y -
                         whgPrevious.player.ysize/2,
-
                         whgPrevious.player.xsize,
-                        whgPrevious.player.ysize,
-                        ST7789_BLACK);
+                        whgPrevious.player.ysize);
 
-                    // Erase old obstacles
+                    // Background under prev obstacles
                     for(int i = 0; i < OBSTACLE_COUNT; i++){
-
-                        ST7789_DrawRectangle(
+                        WHG_RestoreBackground(
                             whgPrevious.obstacles[i].x -
                             whgPrevious.obstacles[i].xsize/2,
-
                             whgPrevious.obstacles[i].y -
                             whgPrevious.obstacles[i].ysize/2,
-
                             whgPrevious.obstacles[i].xsize,
-                            whgPrevious.obstacles[i].ysize,
-                            ST7789_BLACK);
+                            whgPrevious.obstacles[i].ysize);
                     }
+                    
                 }
 
                 // Draw player
@@ -619,14 +682,6 @@ void NS_DrawThread(void){
                         whgCurrent.obstacles[i].ysize,
                         ST7789_BLUE);
                 }
-
-                // Endzones
-                ST7789_DrawRectangle(
-                    SCREEN_W - ENDZONE_W - 20,
-                    0,
-                    2,
-                    SCREEN_H,
-                    ST7789_GREEN);
 
                 G8RTOS_SignalSemaphore(&sem_SPI);
 
@@ -670,7 +725,7 @@ void NS_GameStatusThread(void){
                     Flappy_Init();
 
                     G8RTOS_WaitSemaphore(&sem_SPI);
-                    ST7789_Fill(ST7789_BLACK);
+                    ST7789_Fill(FLAPPY_SKY);
                     G8RTOS_SignalSemaphore(&sem_SPI);
 
                     game.state = FLAPPY_READY;
@@ -693,7 +748,7 @@ void NS_GameStatusThread(void){
                     WHG_Init();
 
                     G8RTOS_WaitSemaphore(&sem_SPI);
-                    ST7789_Fill(ST7789_BLACK);
+                    WHG_DrawBackground();
                     G8RTOS_SignalSemaphore(&sem_SPI);
 
                     whggame.state = WHG_READY;
