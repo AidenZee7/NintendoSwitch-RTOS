@@ -55,7 +55,7 @@ void SPI_Init(uint32_t mod) {
 // Return: void
 void SPI_WriteSingle(uint32_t mod, uint8_t byte) {
     SSIDataPut(mod, byte);
-    while(SSIBusy(mod));
+    // while(SSIBusy(mod));
     return;
 }
 

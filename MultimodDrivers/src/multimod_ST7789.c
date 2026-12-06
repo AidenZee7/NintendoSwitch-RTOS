@@ -360,19 +360,39 @@ void ST7789_DrawLine(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_
 // Param uint16_t h: height of retangle.
 // Param uint16_t color: color of line.
 // Return: void
+
 void ST7789_DrawRectangle(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color) {
-    uint8_t color_hi, color_lo;
+
+    // Check boundaries
+    if(x >= X_MAX || y >= Y_MAX || w == 0 || h == 0){
+        return;
+    }
+
+    // Clip rectangle to screen
+    if(x + w > X_MAX){
+        w = X_MAX - x;
+    }
+
+    if(y + h > Y_MAX){
+        h = Y_MAX - y;
+    }
+
     ST7789_Select();
     ST7789_SetWindow(x, y, w, h);
 
-    color_hi = color >> 8;
-    color_lo = color & 0xFF;
+    uint8_t color_hi = color >> 8;
+    uint8_t color_lo = color & 0xFF;
 
     uint32_t num_p = (uint32_t)w * (uint32_t)h;
-    while (num_p--) {
-        ST7789_WriteData(color_hi);
-        ST7789_WriteData(color_lo);
+
+    // Continuously queue bytes into SPI FIFO
+    while(num_p--){
+        SSIDataPut(SPI_A_BASE, color_hi);
+        SSIDataPut(SPI_A_BASE, color_lo);
     }
+
+    // Wait until ALL bytes finish transmitting
+    while(SSIBusy(SPI_A_BASE));
+
     ST7789_Deselect();
 }
-
