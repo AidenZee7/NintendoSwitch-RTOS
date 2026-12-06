@@ -16,6 +16,7 @@
 #include "./MiscFunctions/LinAlg/inc/linalg.h"
 #include "./MiscFunctions/LinAlg/inc/quaternions.h"
 #include "./MiscFunctions/LinAlg/inc/vect3d.h"
+#include "./MultimodDrivers/GFX_Library.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -520,6 +521,23 @@ void NS_DrawThread(void){
                     }
                 }
 
+                // Display score
+                if(flappyCurrent.state == FLAPPY_PLAYING || flappyCurrent.score != flappyPrevious.score){
+                    char scoreText[16] = "Score: 00";
+                    scoreText[7] = '0' + (flappyCurrent.score / 10);
+                    scoreText[8] = '0' + (flappyCurrent.score % 10);
+
+                    G8RTOS_WaitSemaphore(&sem_SPI);
+
+                    display_setTextSize(2);
+                    display_setTextColorBg(ST7789_WHITE, ST7789_BLACK);
+                    display_setCursor(14, 35);
+                    display_printString((uint8_t*)scoreText);
+
+                    G8RTOS_SignalSemaphore(&sem_SPI);
+
+                    flappyPrevious.score = flappyCurrent.score;
+                }
                 break;
 
             case GAME_WHG:
