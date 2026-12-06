@@ -1,6 +1,8 @@
 #include "./console.h"
 #include "threads.h"
 #include "./MultimodDrivers/GFX_Library.h"
+#include "./GameImages/flappy_image.h"
+#include "./GameImages/whg_image.h"
 #include <stdlib.h>
 
 Console console = {
@@ -43,10 +45,10 @@ void Console_DrawLockScreen(bool unlocked){
     display_printString((uint8_t*)"[A] Continue");
 }
 
-void Console_DrawImage(uint16_t x, uint16_t y, uint16_t *img, uint16_t w, uint16_t h){
+void Console_DrawImage(uint16_t x, uint16_t y, const uint16_t *img, uint16_t w, uint16_t h){
     for(int i = 0; i < h; i++){
         for(int k = 0; k < w; k++){
-            ST7789_DrawPixel(x + k, y + h - i - 1, img[i * w + k]);
+            ST7789_DrawPixel(x + w - k - 1, y + i, img[i * w + k]);
         }
     }
 }
@@ -59,7 +61,7 @@ void Console_DrawHomeScreen(GameSelection selected){
     switch(selected){
         case GAME_FLAPPY:
             // logo
-            ST7789_DrawRectangle(25, 25, 190, 175, ST7789_BLUE);
+            Console_DrawImage(32, 25, flappy_image, FLAPPY_IMG_W, FLAPPY_IMG_H);
 
             // text
             display_setTextSize(2);
@@ -70,11 +72,11 @@ void Console_DrawHomeScreen(GameSelection selected){
 
         case GAME_WHG:
             // logo
-            ST7789_DrawRectangle(25, 25, 190, 175, ST7789_BLUE);
+            Console_DrawImage(32, 25, whg_image, WHG_IMG_W, WHG_IMG_H);
 
             // text
             display_setTextSize(1);
-            display_setCursor(12, 215);
+            display_setCursor (40, 215);
             display_printString((uint8_t*)"World's Hardest Game Detected");
 
             break;
@@ -88,7 +90,7 @@ void Console_DrawHomeScreen(GameSelection selected){
 
     if(selected != NONE){
         display_setTextSize(3);
-        display_setCursor(48, 280);
+        display_setCursor(48, 260);
         display_printString((uint8_t*)"[A] Play");
     }
 }

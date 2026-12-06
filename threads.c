@@ -411,7 +411,7 @@ void NS_DrawThread(void){
 
             case GAME_FLAPPY:
 
-                drawDelay = 50;
+                drawDelay = 15;
 
                 G8RTOS_WaitSemaphore(&sem_state);
                 flappyCurrent = game;
