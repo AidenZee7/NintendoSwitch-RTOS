@@ -120,6 +120,8 @@ Randomized pipe gaps and continuous obstacle recycling
 
 Original Game: https://flappy-bird-web.appspot.com/
 
+# Design Choices
+xyzxyz
 
 **World's Hardest Game:** 
 2D Player movement w/ joystick
