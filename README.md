@@ -7,12 +7,23 @@ A handheld gaming console inspired by the Nintendo Switch, developed using a TM4
 August 2026 - December 2026 | 3,000 lines of code | 120 hours
 
 
-# Real-Time Operating System
+# [RTOS] Custom Real-Time Operating System Kernel
 The device runs on a custom preemptive, multithreaded RTOS developed for the ARM Cortex-M4 architecture. The RTOS implements priority-based and round-robin scheduling, thread control blocks organized using a doubly linked list, and context switching written in ARM Assembly using the SysTick and PendSV interrupts.
 
 Additionally, semaphores, mutexes, FIFOs, critical sections, thread sleeping, thread creation/deletion, and periodic and aperiodic events were implemented to support concurrent execution. Separate threads handle game logic, LCD rendering, UART communication, cartridge selection, and user input. Semaphores protect shared game structures and hardware peripherals from concurrent access.
 
-**[RTOS] Thread Control Blocks**
+# **[RTOS] Thread Control Blocks**
+Each thread has its own TCB, which stores info about the thread for the scheduler. 
+* stackPointer - stores a pointer to the thread's stack containing registers
+* nextTCB - next tcb in linked list
+* prevTCB - next tcb in linked list
+* blocked - pointer to semaphore the thread is waiting on. if it's 0, it is not blocked
+* priority - for the scheduler to decide which thread to run. 0 is the highest priority, 255 is the highest lowest
+* alive - if alive, it is assigned to a thread
+* asleep - indicates if thread is sleeping
+* sleepCount - stores time when sleeping thread should wake up
+* name - name of thread for debugging
+* threadID - unique identifier for thread for termination
 
 ```
 typedef struct tcb_t {
@@ -28,8 +39,6 @@ typedef struct tcb_t {
     threadID_t threadID;
 } tcb_t;
 ```
-
-<diagram>
   
 # [RTOS] SysTick
 Internal timer that runs every 1 ms. Triggers PendSV (to context switch), wakes up sleeping threads that need to be woken up, and checks for periodic threads
