@@ -4,10 +4,44 @@ https://www.youtube.com/shorts/TrTnUEcq91M
 # Project Overview
 A handheld gaming console inspired by the Nintendo Switch, developed using a TM4C123 ARM Cortex-M4 microcontroller running on my custom real-time operating system and a BeagleBone Black running Linux. Like the switch, the console features hot-swappable microSD game cartridges, a facial ID lockscreen, and two playable games implemented from scratch.
 
+August 2026 - December 2026 | 3,000 lines of code | 120 hours
+
+
 # Real-Time Operating System
 The device runs on a custom preemptive, multithreaded RTOS developed for the ARM Cortex-M4 architecture. The RTOS implements priority-based and round-robin scheduling, thread control blocks organized using a doubly linked list, and context switching written in ARM Assembly using the SysTick and PendSV interrupts.
 
 Additionally, semaphores, mutexes, FIFOs, critical sections, thread sleeping, thread creation/deletion, and periodic and aperiodic events were implemented to support concurrent execution. Separate threads handle game logic, LCD rendering, UART communication, cartridge selection, and user input. Semaphores protect shared game structures and hardware peripherals from concurrent access.
+
+**[RTOS] Thread Control Blocks**
+
+<diagram>
+  
+# [RTOS] SysTick
+Internal timer that runs every 1 ms. Triggers PendSV (to context switch), wakes up sleeping threads that need to be woken up, and checks for periodic threads
+
+# [RTOS] PendSV
+Handles the context switching (written in assembly). Disables interrupts (since context switching cannot happen here without corrupting data), pushes remaining callee-saved registers (SysTick pushes caller-saved automatically), pushes the current stack pointer into the current tcb's sp to save it, calls the scheduler, grabs the new thread's stack pointer and stores it into the cpu's SP, pops registers, enables interrupts, then finally branches to the new thread.
+
+# [RTOS] Semaphores, Mutexes, and Synchronization
+Used for synchronization, since threads need to share resources in a multi-threaded OS. Whenever a thread needs a peripheral like UART, for example, other threads cannot use that and must wait until the thread is done using it. This is done by implementing init, wait, and signal semaphore functions. My semaphore here is just simply a signed 32-bit integer to track how many threads are waiting on a resource. I also use Mutexes here in the nintendo switch, but it is very similar to a binary semaphore, so I use a semaphore initialized to 1 to act as a mutex.
+
+* **WaitSemaphore()** - Grabs semaphore. Immediately enters a critical section and decrements the semaphore. If the semaphore is negative (isn't available), it immediately blocks the thread that is waiting on the semaphore and triggers a context switches for efficiency. Whenever the semaphore is available, the thread will be unblocked.  
+* **SignalSemaphore()** - Returns semaphore. Immediately enters a critical section and increments the semaphore. Loops through the doubly linked list of TCBs to find the next blocked thread that relies on this semaphore, and unblocks it.  
+* **InitSemaphore()** - Just assigns a value to the semaphore within a critical section  
+
+# [RTOS] Scheduler
+Chooses the next thread to run in the TCB based on priority. Moves onto the next thread, finds the highest priority that is not asleep and blocked, and sets CurrentlyRunningThread to the highest priority TCB.
+
+# [RTOS] Sleeping & Blocking
+Both of these are here to improve CPU efficiency. Instead of a thread waiting for a semaphore to be released and constantly poll when it's running, the scheduler will take it out of consideration until the semaphore is available for that thread
+* **Sleeping** - allows a thread to temporarily stop executing
+* **Blocking** - occurs when a thread is waiting on a semaphore
+  
+# [RTOS] Inter-process Communication & FIFOs
+
+# [RTOS] Critical Section
+
+# [RTOS] Dynamic Threading, Aperiodic/Periodic Threads
 
 # Game Cartridge Logic
 
