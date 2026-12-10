@@ -1,13 +1,3 @@
-// Lab 3, uP2 Fall 2025
-// Created: 2023-07-31
-// Updated: 2025-07-09
-// Lab 3 is intended to introduce you to RTOS concepts. In this, you will
-// - configure the systick function
-// - write asm functions for context switching
-// - write semaphore functions
-// - write scheduler functions to add threads / run scheduling algorithms
-// - write critical section assembly functions
-
 /************************************Includes***************************************/
 
 #include "G8RTOS/G8RTOS.h"
@@ -40,11 +30,6 @@
 /************************************MAIN*******************************************/
 
 
-
-
-// Be sure to add in your source files from previous labs into "MultimodDrivers/src/"!
-// If you made any modifications to the corresponding header files, be sure to update
-// those, too.
 int main(void) {
     float ffff = 8 / 3.0f; // random op
 
@@ -100,13 +85,13 @@ int main(void) {
     Flappy_Init();
 
     G8RTOS_AddThread(&Idle_Thread, 100, "idle");
-    G8RTOS_AddThread(&NS_GameSelection, 0, "sel");
-    G8RTOS_AddThread(&NS_LogicThread, 0, "logic");
-    G8RTOS_AddThread(&NS_DrawThread, 0, "draw");
-    G8RTOS_AddThread(&NS_GameStatusThread, 0, "status");
+    G8RTOS_AddThread(&NS_GameSelection, 1, "sel");
+    G8RTOS_AddThread(&NS_LogicThread, 2, "logic");
+    G8RTOS_AddThread(&NS_DrawThread, 3, "draw");
+    G8RTOS_AddThread(&NS_GameStatusThread, 2, "status");
     G8RTOS_AddThread(&Flappy_JumpThread, 0, "jump");
     // G8RTOS_AddThread(&NS_TestThread, 0, "test"); 
-    G8RTOS_AddThread(&NS_UARTThread, 0, "uart"); 
+    G8RTOS_AddThread(&NS_UARTThread, 1, "uart"); 
 
     // Add threads, initialize semaphores here!  
     G8RTOS_Add_APeriodicEvent(&GPIOE_Handler, 1, INT_GPIOE);
@@ -133,7 +118,7 @@ int main(void) {
     // Floating Point test
     FPUStackingDisable();
 
-    // launch your RTOS!
+    // launch RTOS!
     G8RTOS_Launch();
 
     // spin - the RTOS will take over now

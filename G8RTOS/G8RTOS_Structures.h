@@ -31,16 +31,6 @@ typedef int32_t threadID_t;
 
 /****************************Data Structure Definitions*****************************/
 
-/*
- *  Thread Control Block:
- *      - Every thread has a Thread Control Block
- *      - The Thread Control Block holds information about the Thread Such as
- *        the Stack Pointer, Priority Level, and Blocked Status
- *      - For Lab 3 the TCB will only hold the Stack Pointer, next TCB and the
- *        previous TCB (for Round Robin Scheduling)
- *  Create thread control block structure here
- *      - pay close attention to the order of variables!
- * */
 typedef struct tcb_t {
     int32_t* stackPointer;
     struct tcb_t* nextTCB;

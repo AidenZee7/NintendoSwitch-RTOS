@@ -88,17 +88,7 @@ void BMI160_MultiReadRegister(uint8_t addr, uint8_t* data, uint8_t num_bytes) {
 // Gets the 16-bit x-axis acceleration result.
 // Return: uint16_t
 int16_t BMI160_AccelXGetResult() {
-    // if not read, wait till read
 
-        // your code here
-
-    // read data
-
-        // your code here
-
-    // write data 
-
-        // your code here
 
     return (0);
 }
@@ -107,7 +97,7 @@ int16_t BMI160_AccelXGetResult() {
 // Gets the 16-bit y-axis acceleration result.
 // Return: uint16_t
 int16_t BMI160_AccelYGetResult() {
-    // same as last
+
 
     return (0);
 }
@@ -123,14 +113,6 @@ int16_t BMI160_AccelZGetResult() {
 // Gets the 16-bit x-axis gyroscope result.
 // Return: uint16_t
 int16_t BMI160_GyroXGetResult() {
-    // if not read, wait till read
-        // your code here
-
-    // read data
-        // your code here
-
-    // write data 
-        // your code here
 
     return (0);
 }
@@ -139,14 +121,7 @@ int16_t BMI160_GyroXGetResult() {
 // Gets the 16-bit y-axis gyroscope result.
 // Return: uint16_t
 int16_t BMI160_GyroYGetResult() {
-    // if not read, wait till read
-        // your code here
 
-    // read data
-        // your code here
-
-    // write data 
-        // your code here
 
     return (0);
 }
@@ -155,14 +130,7 @@ int16_t BMI160_GyroYGetResult() {
 // Gets the 16-bit z-axis gyroscope result.
 // Return: uint16_t
 int16_t BMI160_GyroZGetResult() {
-    // if not read, wait till read
-        // your code here
 
-    // read data
-        // your code here
-
-    // write data 
-        // your code here
 
     return 0;
 }
@@ -172,14 +140,7 @@ int16_t BMI160_GyroZGetResult() {
 // Param uint16_t* "data": pointer to an array of 16-bit data.
 // Return: void
 void BMI160_AccelXYZGetResult(uint16_t* data) {
-    // if not read, wait till read
-        // your code here
 
-    // read data
-        // your code here
-
-    // write data 
-        // your code here
 
     return;
 }
@@ -189,14 +150,6 @@ void BMI160_AccelXYZGetResult(uint16_t* data) {
 // Param uint16_t* "data": pointer to an array of 16-bit data.
 // Return: void
 void BMI160_GyroXYZGetResult(uint16_t* data) {
-    // if not read, wait till read
-        // your code here
-
-    // read data
-        // your code here
-
-    // write data 
-        // your code here
 
     return;
 }
@@ -205,7 +158,7 @@ void BMI160_GyroXYZGetResult(uint16_t* data) {
 // Gets the status register to determine if data is ready to read.
 // Return: uint8_t
 uint8_t BMI160_GetDataStatus() {
-    // insert your code here
+
     return 0;
 
 }

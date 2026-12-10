@@ -13,7 +13,6 @@
 #include "multimod_joystick.h"
 
 static void multimod_init() {
-    // your code here
     
     /*
     UART_Init();

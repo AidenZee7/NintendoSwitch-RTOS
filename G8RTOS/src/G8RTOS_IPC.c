@@ -144,5 +144,4 @@ int32_t G8RTOS_WriteFIFO(uint32_t FIFO_index, uint32_t data) {
 
 }
 
-// CONTRADICTORY INFO, "larger than FIFOSIZE-1 inc data value and overwrite" lab doc - "throw error code"
 /********************************Public Functions***********************************/
