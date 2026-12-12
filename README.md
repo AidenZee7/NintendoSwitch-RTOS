@@ -14,6 +14,40 @@ Additionally, semaphores, mutexes, FIFOs, critical sections, thread sleeping, th
 # Architecture
 <img width="902" height="462" alt="image" src="https://github.com/user-attachments/assets/746753af-6ddc-410b-83d7-e2e90455c19b" />
 
+# Images
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/9b10c2ec-8879-4788-8024-11acb7c4850c" width="250"><br>
+      <b>OpenCV Facial Detection</b>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/6d20863b-fd36-4db5-a4c7-d0b908647b84" width="250"><br>
+      <b>Game Screen</b>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/441e1635-e833-4e3a-81d9-c06d02959a62" width="250"><br>
+      <b>World's Hardest Game</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/30bee2b2-161d-4364-95a5-d810c9ae9a6c" width="250"><br>
+      <b>Flappy Bird</b>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/a781b00b-4fd9-4baf-a643-1a07072737ef" width="250"><br>
+      <b>No Game Detected</b>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/e2a12b3a-8656-4a88-a236-f8e018aa1f80" width="250"><br>
+      <b>Lockscreen</b>
+    </td>
+  </tr>
+</table>
+
+
+
 # Nintendo Switch Design
 I created 7 threads with priority-based scheduling as certain threads like jumping logic are more important than a drawing thread
 
