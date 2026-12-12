@@ -6,11 +6,42 @@ A handheld gaming console inspired by the Nintendo Switch, developed using a TM4
 
 August 2026 - December 2026 | 3,000 lines of code | 120 hours
 
-
 # [RTOS] Custom Real-Time Operating System Kernel
 The device runs on a custom preemptive, multithreaded RTOS developed for the ARM Cortex-M4 architecture. The RTOS implements priority-based and round-robin scheduling, thread control blocks organized using a doubly linked list, and context switching written in ARM Assembly using the SysTick and PendSV interrupts.
 
 Additionally, semaphores, mutexes, FIFOs, critical sections, thread sleeping, thread creation/deletion, and periodic and aperiodic events were implemented to support concurrent execution. Separate threads handle game logic, LCD rendering, UART communication, cartridge selection, and user input. Semaphores protect shared game structures and hardware peripherals from concurrent access.
+
+# Nintendo Switch Design
+I created 7 threads with priority-based scheduling as certain threads like jumping logic are more important than a drawing thread
+
+* **Flappy_JumpThread() (Highest)** - Handles the button presses for flappy bird; needs to be the highest priority to minimize input delay for Flappy Bird
+
+* **NS_UARTThread() (High)** - Handles UART communication from the BeagleBone. The BeagleBone sends signals whenever a game cartridges is switched and whenever a face is detected. This needs high priority to make sure communication is processed quickly
+
+* **NS_GameSelection() (High)** - Handles game switching. This thread is always blocked until the UART fills the FIFO with a game selection. Needs to be high priority to support responsive game switching
+
+* **NS_LogicThread() (Medium)** - Handles both game logic for both games. Does calculations every 30ms and then sleeps. Needs to have decent priority since updating the game needs to take precedence over game rendering
+
+* **NS_GameStatusThread (Medium)** - Handles game states (like win/lose or restart). This thread is blocked on a semaphore until a joystick press (interrupt) occurs for a restart. Separating this from the game logic thread allows game state transitions to be event-driven rather than polled
+
+* **NS_DrawThread (Low)** - Handles all LCD rendering. Drawing with SPI is very time consuming since it draws sequentially, this thread has a lower priority than user input, UART communication, and game logic
+
+* **Idle_Thread (Lowest)** - "Throwaway" thread that ensures that the scheduler always has a valid thread to execute. It has the lowest priority so that it never takes precedence over a real thread
+
+# Featured Games
+**Flappy Bird:**
+Bird movement with button-triggered jumping and gravity (w/ acceleration)
+Randomized pipe gaps and continuous obstacle recycling
+15 points to win
+
+Original Game: https://flappy-bird-web.appspot.com/
+
+**World's Hardest Game:** 
+2D Player movement w/ joystick
+Automatically respawns after death
+Get to the other side without touching the blue obstacles to win
+
+Original Game: https://www.coolmathgames.com/0-worlds-hardest-game?variant=next
 
 # **[RTOS] Thread Control Blocks**
 Each thread has its own TCB, which stores info about the thread for the scheduler. 
@@ -112,34 +143,3 @@ Whenever a microSD card is inserted, the beagle reads the text file to identify 
 
 This uses my laptop's camera to capture images and the BeagleBone to process them through a TCP socket connection (with my laptop as the server and the Beagle as the client). Since the images are too large, the laptop grayscales them to send it over the BeagleBone via WiFi. The BeagleBone uses the Haar Cascade classifier from OpenCV to detect faces. It then sends back the coordinates and dimensions of the face back to the laptop to draw bounding boxes on the camera feed. When a face is detected, the BeagleBone sends a designated number to the Tiva via UART, which handles the lockscreen logic. A UART mutex was needed here as the cartridge and face detection both shared the same UART peripheral.
 
-# Featured Games
-**Flappy Bird:**
-Bird movement with button-triggered jumping and gravity (w/ acceleration)
-Randomized pipe gaps and continuous obstacle recycling
-15 points to win
-
-Original Game: https://flappy-bird-web.appspot.com/
-
-# Nintendo Switch Design
-I created 7 threads with priority-based scheduling as certain threads like jumping logic are more important than a drawing thread
-
-* Flappy_JumpThread() (Highest) - Handles the button presses for flappy bird; needs to be the highest priority to minimize input delay for Flappy Bird
-
-* NS_UARTThread() (High) - Handles UART communication from the BeagleBone. The BeagleBone sends signals whenever a game cartridges is switched and whenever a face is detected. This needs high priority to make sure communication is processed quickly
-
-* NS_GameSelection() (High) - Handles game switching. This thread is always blocked until the UART fills the FIFO with a game selection. Needs to be high priority to support responsive game switching
-
-* NS_LogicThread() (Medium) - Handles both game logic for both games. Does calculations every 30ms and then sleeps. Needs to have decent priority since updating the game needs to take precedence over game rendering
-
-* NS_GameStatusThread (Medium) - Handles game states (like win/lose or restart). This thread is blocked on a semaphore until a joystick press (interrupt) occurs for a restart. Separating this from the game logic thread allows game state transitions to be event-driven rather than polled
-
-* NS_DrawThread (Low) - Handles all LCD rendering. Drawing with SPI is very time consuming since it draws sequentially, this thread has a lower priority than user input, UART communication, and game logic
-
-* Idle_Thread (Lowest) - "Throwaway" thread that ensures that the scheduler always has a valid thread to execute. It has the lowest priority so that it never takes precedence over a real thread
-
-**World's Hardest Game:** 
-2D Player movement w/ joystick
-Automatically respawns after death
-Get to the other side without touching the blue obstacles to win
-
-Original Game: https://www.coolmathgames.com/0-worlds-hardest-game?variant=next
