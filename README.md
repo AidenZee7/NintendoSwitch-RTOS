@@ -11,6 +11,9 @@ The device runs on a custom preemptive, multithreaded RTOS developed for the ARM
 
 Additionally, semaphores, mutexes, FIFOs, critical sections, thread sleeping, thread creation/deletion, and periodic and aperiodic events were implemented to support concurrent execution. Separate threads handle game logic, LCD rendering, UART communication, cartridge selection, and user input. Semaphores protect shared game structures and hardware peripherals from concurrent access.
 
+# Architecture
+<img width="902" height="462" alt="image" src="https://github.com/user-attachments/assets/746753af-6ddc-410b-83d7-e2e90455c19b" />
+
 # Nintendo Switch Design
 I created 7 threads with priority-based scheduling as certain threads like jumping logic are more important than a drawing thread
 
