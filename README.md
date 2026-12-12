@@ -30,11 +30,11 @@ typedef struct tcb_t {
     int32_t* stackPointer;
     struct tcb_t* nextTCB;
     struct tcb_t* prevTCB;
-    semaphore_t* blocked; // which semaphore the thread is waiting for
+    semaphore_t* blocked;
     uint8_t priority;
     bool alive;
     bool asleep;
-    uint32_t sleepCount; // time the thread should wake up
+    uint32_t sleepCount;
     char name[MAX_NAME_LENGTH];
     threadID_t threadID;
 } tcb_t;
@@ -120,8 +120,22 @@ Randomized pipe gaps and continuous obstacle recycling
 
 Original Game: https://flappy-bird-web.appspot.com/
 
-# Design Choices
-xyzxyz
+# Nintendo Switch Design
+I created 7 threads with priority-based scheduling as certain threads like jumping logic are more important than a drawing thread
+
+* Flappy_JumpThread() (Highest) - Handles the button presses for flappy bird; needs to be the highest priority to minimize input delay for Flappy Bird
+
+* NS_UARTThread() (High) - Handles UART communication from the BeagleBone. The BeagleBone sends signals whenever a game cartridges is switched and whenever a face is detected. This needs high priority to make sure communication is processed quickly
+
+* NS_GameSelection() (High) - Handles game switching. This thread is always blocked until the UART fills the FIFO with a game selection. Needs to be high priority to support responsive game switching
+
+* NS_LogicThread() (Medium) - Handles both game logic for both games. Does calculations every 30ms and then sleeps. Needs to have decent priority since updating the game needs to take precedence over game rendering
+
+* NS_GameStatusThread (Medium) - Handles game states (like win/lose or restart). This thread is blocked on a semaphore until a joystick press (interrupt) occurs for a restart. Separating this from the game logic thread allows game state transitions to be event-driven rather than polled
+
+* NS_DrawThread (Low) - Handles all LCD rendering. Drawing with SPI is very time consuming since it draws sequentially, this thread has a lower priority than user input, UART communication, and game logic
+
+* Idle_Thread (Lowest) - "Throwaway" thread that ensures that the scheduler always has a valid thread to execute. It has the lowest priority so that it never takes precedence over a real thread
 
 **World's Hardest Game:** 
 2D Player movement w/ joystick
